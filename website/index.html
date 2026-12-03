@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreatNexa | Proactive Cybersecurity &amp; Real-Time Threat Defense</title>
+  <meta name="description" content="ThreatNexa protects startups, colleges, and businesses with 24/7 live threat detection, vulnerability audits, and guided incident response." />
+  <meta name="keywords" content="ThreatNexa, cybersecurity monitoring, threat detection, vulnerability audit, endpoint security, SOC monitoring" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://threatnexa.com/" />
+
+  <!-- Open Graph / Social & Google Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ThreatNexa | Proactive Cybersecurity &amp; Real-Time Threat Defense" />
+  <meta property="og:description" content="24/7 live alert monitoring, system weakness audits, and guided attack defense for startups, colleges, and growing organizations." />
+  <meta property="og:url" content="https://threatnexa.com/" />
+  <meta property="og:site_name" content="ThreatNexa" />
+
+  <!-- Inline SVG Shield Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b1220'%3E%3Cpath d='M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z' stroke='%2338BDF8' stroke-width='2.2'/%3E%3Cpath d='M8.5 12.2L11 14.7L15.8 9.8' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Structured Data (Organization Schema) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "ThreatNexa",
+    "url": "https://threatnexa.com/",
+    "description": "Proactive cybersecurity monitoring, vulnerability auditing, and real-time threat protection for startups, schools, colleges, and businesses.",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "sales",
+      "email": "contact@threatnexa.com"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Clean Sticky Glass Header with Dark / White Theme Switch -->
+  <header class="header">
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z" stroke="#38BDF8" stroke-width="2.2" fill="rgba(56,189,248,0.16)"/>
+            <path d="M8.5 12.2L11 14.7L15.8 9.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="brand-text">Threat<strong>Nexa</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#services">What We Do</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#industries">Who We Protect</a>
+        <a href="#features">Custom Coverage</a>
+      </nav>
+
+      <div class="nav-cta-wrap">
+        <button class="theme-toggle" id="themeToggle" aria-label="Switch Theme" title="Switch Dark / White Theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="themeLabel">White Mode</span>
+        </button>
+
+        <a href="#contact" class="btn btn-primary">Book Consultation</a>
+
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flagship Hero Section -->
+  <section class="hero">
+    <canvas id="networkCanvas" class="network-canvas"></canvas>
+    <div class="hero-glow glow-left"></div>
+    <div class="hero-glow glow-right"></div>
+
+    <div class="container hero-grid">
+      <div class="hero-left animate-fade-up">
+        <div class="eyebrow-badge">
+          <span class="pulse-ring small"></span>
+          <span>24/7 REAL-TIME THREAT DETECTION &amp; VULNERABILITY DEFENSE</span>
+        </div>
+
+        <h1>
+          Protect every system, spot hidden weaknesses, and
+          <span class="gradient-text" id="rotatingPhrase">stop attacks early.</span>
+        </h1>
+
+        <p class="hero-desc">
+          ThreatNexa deploys a lightweight security shield across your company or campus computers—delivering instant threat alerts, continuous weakness audits, and clear step-by-step guidance before attackers can disrupt your operations.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#contact" class="btn btn-primary btn-lg">
+            Book a Security Consultation
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-left:8px;">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#how-it-works" class="btn btn-outline btn-lg">See How It Works</a>
+        </div>
+
+        <div class="trust-strip">
+          <div class="ts-item">
+            <span class="ts-num">Under 15m</span>
+            <span class="ts-label">Alert Triage &amp; Response</span>
+          </div>
+          <div class="ts-divider"></div>
+          <div class="ts-item">
+            <span class="ts-num">24 / 7</span>
+            <span class="ts-label">Continuous Live Monitoring</span>
+          </div>
+          <div class="ts-divider"></div>
+          <div class="ts-item">
+            <span class="ts-num">Zero-Lag</span>
+            <span class="ts-label">Lightweight System Agent</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right animate-fade-up delay-1">
+        <div class="cmd-window">
+          <div class="scan-beam"></div>
+
+          <div class="cmd-header">
+            <div class="cmd-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="cmd-title">
+              <span class="pulse-ring small"></span>
+              ThreatNexa Defense Center
+            </div>
+            <button class="sim-btn" id="testAlertBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              Simulate Attack
+            </button>
+          </div>
+
+          <div class="cmd-visual-row">
+            <div class="gauge-card">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                  <circle class="gauge-fill" id="gaugeRing" cx="50" cy="50" r="40"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <strong id="postureScore">98%</strong>
+                  <span>SECURE</span>
+                </div>
+              </div>
+              <div class="gauge-meta">
+                <span class="gm-label">Network Posture</span>
+                <span class="gm-sub">142 / 142 Endpoints Safe</span>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-top">
+                <span class="chart-title">Live Threat Defense</span>
+                <span class="chart-pill" id="blockedCounter">14 Blocked Today</span>
+              </div>
+              <svg class="sparkline" viewBox="0 0 240 68" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path id="sparkArea" d="M0,52 Q30,48 55,34 T110,38 T165,20 T240,14 L240,68 L0,68 Z" fill="url(#waveGrad)"/>
+                <path id="sparkLine" d="M0,52 Q30,48 55,34 T110,38 T165,20 T240,14" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                <circle id="sparkDot" cx="240" cy="14" r="4" fill="#38bdf8"/>
+              </svg>
+              <div class="chart-foot">
+                <span>Real-time traffic inspection active</span>
+                <span class="green-txt">● Protected</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-stream-header">
+            <span>RECENT SECURITY EVENTS</span>
+            <span class="stream-live">AUTO-CONTAINMENT ON</span>
+          </div>
+
+          <div class="cmd-feed" id="scFeed">
+            <div class="feed-row crit">
+              <div class="fr-icon red">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </div>
+              <div class="fr-body">
+                <div class="fr-top">
+                  <strong>Unauthorized Login Attack Blocked</strong>
+                  <span class="fr-time">Just now</span>
+                </div>
+                <p>46 suspicious password attempts on <span>Main Server</span> automatically blocked.</p>
+              </div>
+              <span class="fr-tag red">BLOCKED</span>
+            </div>
+
+            <div class="feed-row warn">
+              <div class="fr-icon amber">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </div>
+              <div class="fr-body">
+                <div class="fr-top">
+                  <strong>Open Network Port Flagged</strong>
+                  <span class="fr-time">4m ago</span>
+                </div>
+                <p>Unsecured file-sharing port found on <span>Lab Workstation #04</span>.</p>
+              </div>
+              <span class="fr-tag amber">FIX READY</span>
+            </div>
+
+            <div class="feed-row safe">
+              <div class="fr-icon green">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="fr-body">
+                <div class="fr-top">
+                  <strong>Full System Integrity Verified</strong>
+                  <span class="fr-time">11m ago</span>
+                </div>
+                <p>All 64 office laptops verified clean with up-to-date firewall policies.</p>
+              </div>
+              <span class="fr-tag green">HEALTHY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Capabilities Section -->
+  <section id="services" class="section bg-alt border-top">
+    <div class="container">
+      <div class="section-title reveal">
+        <span class="kicker">WHAT WE DO</span>
+        <h2>Complete protection for your computers, servers, and data</h2>
+        <p>You don’t need an expensive internal security department. ThreatNexa watches your network around the clock, explains every risk in plain English, and helps you resolve issues fast.</p>
+      </div>
+
+      <div class="cards-3">
+        <div class="info-card reveal">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <h3>24/7 Live Alert Monitoring</h3>
+          <p>We continuously watch your devices for suspicious logins, harmful downloads, or unusual network spikes—alerting you the second an attack begins.</p>
+        </div>
+
+        <div class="info-card reveal">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3>Weakness &amp; Vulnerability Audits</h3>
+          <p>We scan your systems to uncover weak security settings, outdated software, and exposed network ports before attackers can exploit them.</p>
+        </div>
+
+        <div class="info-card reveal">
+          <div class="icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>Attack Analysis &amp; Guided Fixes</h3>
+          <p>When a threat appears, we identify the exact attack method, pinpoint which machine is affected, and provide clear steps to stop it immediately.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section border-top">
+    <div class="container">
+      <div class="section-title reveal">
+        <span class="kicker">HOW IT WORKS</span>
+        <h2>From your first call to full protection in three simple steps</h2>
+        <p>We work alongside your team to set up seamless protection without disrupting daily work.</p>
+      </div>
+
+      <div class="steps-row">
+        <div class="step-box reveal">
+          <div class="step-number">01</div>
+          <h3>1-on-1 Consultation Call</h3>
+          <p>Contact us through our website. We meet with you to understand your systems, current concerns, and exact security priorities.</p>
+        </div>
+
+        <div class="step-box reveal">
+          <div class="step-number">02</div>
+          <h3>Tailored Security Configuration</h3>
+          <p>We configure the exact monitoring rules and specialist oversight your organization needs for complete peace of mind.</p>
+        </div>
+
+        <div class="step-box reveal">
+          <div class="step-number">03</div>
+          <h3>Lightweight Agent Deployment</h3>
+          <p>We deploy our silent ThreatNexa monitor on your systems and immediately begin tracking alerts, weaknesses, and network health.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Who We Protect -->
+  <section id="industries" class="section bg-alt border-top">
+    <div class="container">
+      <div class="section-title reveal">
+        <span class="kicker">WHO WE PROTECT</span>
+        <h2>Built for organizations of every size</h2>
+      </div>
+
+      <div class="cards-3">
+        <div class="info-card reveal">
+          <span class="card-label">STARTUPS &amp; COMPANIES</span>
+          <h3>Focus on Building While We Watch Security</h3>
+          <p>Protect your company laptops, customer data, and cloud servers without hiring a large in-house security department.</p>
+        </div>
+
+        <div class="info-card reveal">
+          <span class="card-label">COLLEGES &amp; SCHOOLS</span>
+          <h3>Secure Computer Labs &amp; Campus Networks</h3>
+          <p>Keep student lab computers, administrative records, and campus servers safe from malware and unauthorized access.</p>
+        </div>
+
+        <div class="info-card reveal">
+          <span class="card-label">GROWING BUSINESSES</span>
+          <h3>Strengthen Your Existing IT Team</h3>
+          <p>Equip your team with real-time threat intelligence, automated vulnerability checks, and dedicated ThreatNexa analyst support.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Coverage Selector -->
+  <section id="features" class="section border-top">
+    <div class="container">
+      <div class="section-title reveal">
+        <span class="kicker">CUSTOM COVERAGE</span>
+        <h2>Select the security features you want to discuss</h2>
+        <p>Check the capabilities your organization needs below, and we will prepare a tailored walkthrough for our meeting.</p>
+      </div>
+
+      <div class="planner-box reveal">
+        <div class="planner-options" id="serviceOptions">
+          <label class="opt-row">
+            <input type="checkbox" value="24/7 Live Alert Monitoring & Attack Detection" checked />
+            <div>
+              <strong>24/7 Live Alert Monitoring &amp; Attack Detection</strong>
+              <span>Instant alerts whenever suspicious logins, malware, or unusual traffic appear.</span>
+            </div>
+          </label>
+
+          <label class="opt-row">
+            <input type="checkbox" value="System Weakness & Vulnerability Audits" checked />
+            <div>
+              <strong>System Weakness &amp; Vulnerability Audits</strong>
+              <span>Continuous checks to spot open ports, outdated software, and weak configurations.</span>
+            </div>
+          </label>
+
+          <label class="opt-row">
+            <input type="checkbox" value="Dedicated ThreatNexa Specialist Monitoring" checked />
+            <div>
+              <strong>Dedicated ThreatNexa Specialist Monitoring</strong>
+              <span>Have ThreatNexa experts actively watch your alerts and guide incident response.</span>
+            </div>
+          </label>
+
+          <label class="opt-row">
+            <input type="checkbox" value="Executive & Team Security Dashboards" />
+            <div>
+              <strong>Executive &amp; Team Security Dashboards</strong>
+              <span>Organized reporting views tailored for leadership, IT managers, and staff.</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="planner-summary">
+          <span class="ps-tag">YOUR SELECTED COVERAGE</span>
+          <h3>Ready for Your Briefing</h3>
+          <ul id="chosenList"></ul>
+          <p class="ps-note">We will review your exact environment during our 1-on-1 meeting and tailor everything to your requirements.</p>
+          <a href="#contact" class="btn btn-primary btn-full" id="sendScopeBtn">Continue With Selected Features</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Email-Enabled Consultation Form -->
+  <section id="contact" class="section bg-contact border-top">
+    <div class="container contact-grid">
+      <div class="contact-left reveal">
+        <span class="kicker">GET IN TOUCH</span>
+        <h2>Schedule a meeting with ThreatNexa.</h2>
+        <p>Tell us about your organization, startup, school, or college. We will arrange a direct conversation and show you a live demonstration of how ThreatNexa protects your systems.</p>
+
+        <div class="contact-points">
+          <div>
+            <strong>Direct 1-on-1 Consultation</strong>
+            <span>Discuss your exact infrastructure and security priorities with our team.</span>
+          </div>
+          <div>
+            <strong>Live Product Walkthrough</strong>
+            <span>See real-time alert detection and weakness scanning in action.</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="contact-card reveal" id="meetingForm">
+        <input type="hidden" name="access_key" id="web3Key" value="2e57bc93-83ec-407f-95d8-a52c2d5dbba3" />
+        <input type="hidden" name="subject" value="New ThreatNexa Consultation Request" />
+        <input type="checkbox" name="botcheck" style="display:none;" />
+
+        <h3>Request a Consultation</h3>
+
+        <div class="field">
+          <label for="userName">Your Full Name</label>
+          <input type="text" name="name" id="userName" placeholder="Enter your name" required />
+        </div>
+
+        <div class="field">
+          <label for="companyName">Company, Startup, School, or College Name</label>
+          <input type="text" name="organization" id="companyName" placeholder="Enter organization name" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="userEmail">Email Address</label>
+            <input type="email" name="email" id="userEmail" placeholder="you@organization.com" required />
+          </div>
+
+          <div class="field">
+            <label for="deviceCount">Approximate Systems</label>
+            <select name="systems" id="deviceCount">
+              <option value="1-20 Systems">1 – 20 Systems</option>
+              <option value="21-75 Systems">21 – 75 Systems</option>
+              <option value="76-250 Systems">76 – 250 Systems</option>
+              <option value="250+ Systems">250+ Systems</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="userMessage">How Can We Help You?</label>
+          <textarea name="message" id="userMessage" rows="4" placeholder="Tell us about your systems or security questions..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Request Meeting</button>
+        <div class="form-msg" id="formMsg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand brand-footer">
+          <div class="brand-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z" stroke="#38BDF8" stroke-width="2.2"/>
+              <path d="M8.5 12.2L11 14.7L15.8 9.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="brand-text">Threat<strong>Nexa</strong></span>
+        </div>
+        <p class="footer-desc">Proactive cybersecurity monitoring, vulnerability auditing, and real-time threat protection for startups, schools, colleges, and businesses.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <a href="#services">What We Do</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#industries">Who We Protect</a>
+        <a href="#features">Custom Coverage</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <span>contact@threatnexa.com</span>
+        <span>Fast Consultation Response</span>
+        <span class="copy">&copy; 2026 ThreatNexa. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
