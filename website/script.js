@@ -290,7 +290,7 @@ if (meetingForm && formMsg) {
   });
 }
 
-// 9. AI Chatbox (No Suggestion Buttons, Clear Level & Pricing Answers)
+// 9. AI Chatbox (No Suggestion Buttons, Clean ASCII Formatting)
 (() => {
   const LEVEL_1_ANSWER = [
     "Level 1 - Core Hygiene & Endpoint Visibility:",
@@ -317,7 +317,7 @@ if (meetingForm && formMsg) {
     "ThreatNexa Managed Support (Optional Co-Managed Monitoring):",
     "- Price: + Rs. 199 / endpoint / month (min. 10 endpoints or Rs. 1,999/mo base) or + Rs. 1,999 / endpoint / year.",
     "- How it works: ThreatNexa monitors alongside your team with full alert permissions (view, acknowledge, and resolve alerts).",
-    "- Strict privacy boundaries: ThreatNexa uses only System Number and Employee ID?we cannot view company data, cannot view employee personal profiles, and cannot remove employees."
+    "- Strict privacy boundaries: ThreatNexa uses only System Number and Employee ID -- we cannot view company data, cannot view employee personal profiles, and cannot remove employees."
   ].join("\n");
 
   const COST_ANSWER = [
@@ -339,7 +339,7 @@ if (meetingForm && formMsg) {
     "- Boss / Executive: Full command, approvals, and visibility.",
     "- Manager / Team Lead: Team triage and assigned endpoint visibility.",
     "- Employee: Limited personal endpoint/profile view.",
-    "- ThreatNexa Managed Support: Full alert triage (view, acknowledge, resolve) by System Number & Employee ID only?no company data, personal data, or employee removal."
+    "- ThreatNexa Managed Support: Full alert triage (view, acknowledge, resolve) by System Number & Employee ID only -- no company data, personal data, or employee removal."
   ].join("\n");
 
   function answerAnyCustomerQuestion(rawQuestion) {
@@ -349,9 +349,9 @@ if (meetingForm && formMsg) {
     }
     const lower = q.toLowerCase();
 
-    const asksL1 = /(levels*1|l1)/.test(lower);
-    const asksL2 = /(levels*2|l2)/.test(lower);
-    const asksL3 = /(levels*3|l3)/.test(lower);
+    const asksL1 = /(level\s*1|\bl1\b)/.test(lower);
+    const asksL2 = /(level\s*2|\bl2\b)/.test(lower);
+    const asksL3 = /(level\s*3|\bl3\b)/.test(lower);
     const asksCost = /(cost|costs|price|pricing|fee|fees|charge|charges|plan|plans|budget|how much|quote|discount|tier|tiers)/.test(lower);
     const asksSupport = /(support|monitor|monitoring|soc|manage|managed|co-manage|co-managed|acknowledge|resolve|triage|system number|employee id|company data|personal data|remove employee)/.test(lower);
     const asksRoles = /(role|roles|boss|manager|employee|permission|permissions|access)/.test(lower);
@@ -366,7 +366,7 @@ if (meetingForm && formMsg) {
     if (asksSupport) parts.push(SUPPORT_ANSWER);
     if (asksRoles && !asksSupport) parts.push(ROLES_ANSWER);
     if (asksSetup) {
-      parts.push("Getting Started: Test the live alert simulator on this page, pick your services in the coverage selector, or submit the consultation form?no upfront payment screen blocks exploration.");
+      parts.push("Getting Started: Test the live alert simulator on this page, pick your services in the coverage selector, or submit the consultation form -- no upfront payment screen blocks exploration.");
     }
     if (asksContact) {
       parts.push("Contact ThreatNexa: Submit the consultation form on this page or email contact@threatnexa.in for tailored walkthroughs and quotes.");
