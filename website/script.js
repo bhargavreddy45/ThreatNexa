@@ -300,11 +300,8 @@ if (meetingForm && formMsg) {
   ].join("\n");
 
   const SUPPORT_ANSWER = [
-    "Yes ? if you want ThreatNexa to monitor for you, our support team can view alerts, acknowledge them, and resolve them just like the Boss view.",
-    "Strict access boundaries:",
-    "? Allowed: Viewing alerts, acknowledging alerts, and resolving alerts using only System Number or Employee ID.",
-    "? Blocked: Cannot add or manage employees, cannot view company-sensitive details, and cannot open employee profiles."
-  ].join("\n");
+      "Yes ? if you ask ThreatNexa to monitor for you, we provide maximum monitoring and alert permissions (viewing, acknowledging, and resolving alerts at full operational depth).\nStrict privacy & safety restrictions:\n? Allowed: Maximum monitoring and alert actions (view, acknowledge, resolve) using only System Number or Employee ID.\n? Blocked: Cannot view company data, cannot view employee personal data, and cannot remove employees."
+    ].join("\n");
 
   const ROLES_ANSWER = [
     "ThreatNexa supports role-based visibility so each user sees only what fits their responsibility:",
