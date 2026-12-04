@@ -290,64 +290,67 @@ if (meetingForm && formMsg) {
   });
 }
 
-// 9. AI Chatbox & Managed Support Info Assistant
+// 9. AI Chatbox (No Suggestion Buttons, Answers Any Customer Question)
 (() => {
-  const MANAGED_SUPPORT_RULES = {
-    canViewAlerts: true,
-    canAcknowledgeAlerts: true,
-    canResolveAlerts: true,
-    canAddEmployees: false,
-    canViewCompanyDetails: false,
-    canViewEmployeeProfiles: false,
-    allowedIdentifiersOnly: ["System Number", "Employee ID"]
-  };
-
-  // Update these strings with your exact pricing numbers whenever finalized
-  const PRICING_DETAILS = [
-    "Pricing details are shared clearly whenever you ask about plans or costs (no upfront payment wall is shown on the landing page).",
-    "• Base Plans (Level 1 / Level 2 / Level 3): Customized based on endpoint count and policy/audit depth.",
-    "• ThreatNexa Managed Support Add-on: Optional monitoring where ThreatNexa handles alert viewing, acknowledgement, and resolution like the Boss role, while strictly restricted to System Number and Employee ID only."
+  // Replace with exact tier/add-on rates whenever finalized
+  const COST_ANSWER = [
+    "Pricing details are shared clearly whenever you ask about costs or plans (no upfront payment wall is shown on the landing page).",
+    "? Plans (Level 1 / Level 2 / Level 3): Tailored to endpoint count and policy/audit depth.",
+    "? ThreatNexa Managed Support Add-on: Optional co-managed alert monitoring where ThreatNexa views, acknowledges, and resolves alerts like the Boss view, strictly restricted to System Number and Employee ID only."
   ].join("\n");
 
-  const MANAGED_SUPPORT_DETAILS = [
-    "Yes — if you want ThreatNexa to monitor for you, our support team can view alerts, acknowledge them, and resolve them just like the Boss view.",
-    "Strict privacy & access boundaries for ThreatNexa Support:",
-    "• Allowed: Viewing alerts, acknowledging alerts, and resolving alerts using only System Number or Employee ID.",
-    "• Blocked: Cannot add or manage employees, cannot view company-sensitive details, and cannot open employee profiles."
+  const SUPPORT_ANSWER = [
+    "Yes ? if you want ThreatNexa to monitor for you, our support team can view alerts, acknowledge them, and resolve them just like the Boss view.",
+    "Strict access boundaries:",
+    "? Allowed: Viewing alerts, acknowledging alerts, and resolving alerts using only System Number or Employee ID.",
+    "? Blocked: Cannot add or manage employees, cannot view company-sensitive details, and cannot open employee profiles."
   ].join("\n");
 
-  function generateAssistantReply(rawQuestion) {
-    const q = (rawQuestion || "").trim().toLowerCase();
+  const ROLES_ANSWER = [
+    "ThreatNexa supports role-based visibility so each user sees only what fits their responsibility:",
+    "? Boss / Executive: Full command and visibility.",
+    "? Manager / Team Lead: Team and directory visibility.",
+    "? Employee: Limited personal/profile scope (no team directory clutter).",
+    "? ThreatNexa Managed Support (optional): Alert triage (view, acknowledge, resolve) by System Number or Employee ID only?no employee management, company details, or employee profiles."
+  ].join("\n");
+
+  function answerAnyCustomerQuestion(rawQuestion) {
+    const q = (rawQuestion || "").trim();
     if (!q) {
-      return "Ask me anything about ThreatNexa monitoring, costs/pricing, or how ThreatNexa Managed Support works.";
+      return "Ask any question about ThreatNexa?such as costs/pricing, ThreatNexa managed support monitoring, roles, setup, security coverage, or how to contact us.";
+    }
+    const lower = q.toLowerCase();
+
+    const asksCost = /(cost|costs|price|pricing|fee|fees|charge|charges|plan|plans|budget|how much|quote|tier|tiers|level 1|level 2|level 3|l1|l2|l3)/.test(lower);
+    const asksSupport = /(support|monitor|monitoring|soc|manage|managed|co-manage|co-managed|acknowledge|resolve|triage|system number|employee id|company details|employee profile|profiles)/.test(lower);
+    const asksRoles = /(role|roles|boss|manager|employee|permission|permissions|access)/.test(lower);
+    const asksSetup = /(install|setup|set up|deploy|start|begin|onboard|onboarding|how does it work|work|demo|trial|test)/.test(lower);
+    const asksContact = /(contact|email|mail|meeting|consultation|call|reach|support request)/.test(lower);
+
+    const parts = [];
+    if (asksSupport) parts.push(SUPPORT_ANSWER);
+    if (asksCost) parts.push(COST_ANSWER);
+    if (asksRoles && !asksSupport) parts.push(ROLES_ANSWER);
+    if (asksSetup) {
+      parts.push("You can test the live alert simulation right on the page, pick services in the coverage selector, or request a consultation using the form?no upfront payment screen blocks exploration.");
+    }
+    if (asksContact) {
+      parts.push("You can submit the consultation form on this page or reach ThreatNexa at contact@threatnexa.com for tailored walkthroughs and quotes.");
     }
 
-    const asksCost = /(cost|costs|price|pricing|fee|fees|charge|charges|plan|plans|budget|how much|quote)/.test(q);
-    const asksSupport = /(support|monitor|monitoring|soc|manage|managed|boss|employee|profile|company|system number|employee id|acknowledge|resolve)/.test(q);
-
-    if (asksCost && asksSupport) {
-      return `${MANAGED_SUPPORT_DETAILS}\n\n${PRICING_DETAILS}`;
-    }
-    if (asksCost) {
-      return PRICING_DETAILS;
-    }
-    if (asksSupport) {
-      return MANAGED_SUPPORT_DETAILS;
+    if (parts.length > 0) {
+      return parts.join("\n\n");
     }
 
     return [
-      "ThreatNexa helps teams monitor endpoints and respond to alerts early with role-based access (Boss, Manager, Employee) plus optional ThreatNexa Managed Support.",
-      "Ask about costs/pricing, ThreatNexa support permissions, or how to request a consultation."
+      `Regarding "${q}": ThreatNexa helps organizations monitor endpoints, catch suspicious activity early, and handle alerts through role-based access or optional ThreatNexa Managed Support.`,
+      "If you want details on costs/plans, ThreatNexa support restrictions (System Number / Employee ID only, alert view/acknowledge/resolve without employee/company/profile access), roles, or getting started, just ask."
     ].join(" ");
   }
-      userMessage.scrollIntoView({ behavior: "smooth", block: "center" });
-      userMessage.focus();
-    }
-  }
 
-  const chatStyle = document.createElement("style");
-  chatStyle.textContent = `
-    #tnChatFab {
+  const style = document.createElement("style");
+  style.textContent = `
+    #tnAiBtn {
       position: fixed;
       right: 20px;
       bottom: 20px;
@@ -361,12 +364,12 @@ if (meetingForm && formMsg) {
       cursor: pointer;
       box-shadow: 0 10px 26px rgba(2, 132, 199, 0.35);
     }
-    html[data-theme="light"] #tnChatFab {
+    html[data-theme="light"] #tnAiBtn {
       background: #0369a1;
       border-color: rgba(3, 105, 161, 0.35);
       box-shadow: 0 10px 24px rgba(3, 105, 161, 0.22);
     }
-    #tnChatDrawer {
+    #tnAiBox {
       display: none;
       position: fixed;
       right: 20px;
@@ -382,17 +385,17 @@ if (meetingForm && formMsg) {
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
       font: 13.5px/1.45 "Segoe UI", system-ui, sans-serif;
     }
-    html[data-theme="light"] #tnChatDrawer {
+    html[data-theme="light"] #tnAiBox {
       background: #ffffff;
       color: #0f172a;
       border-color: #cbd5e1;
       box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
     }
-    #tnChatDrawer.open {
+    #tnAiBox.open {
       display: flex;
       flex-direction: column;
     }
-    #tnChatHeader {
+    #tnAiHead {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -401,12 +404,12 @@ if (meetingForm && formMsg) {
       color: #f8fafc;
       font-weight: 600;
     }
-    html[data-theme="light"] #tnChatHeader {
+    html[data-theme="light"] #tnAiHead {
       background: #f1f5f9;
       color: #0f172a;
       border-bottom: 1px solid #e2e8f0;
     }
-    #tnChatClose {
+    #tnAiClose {
       background: transparent;
       border: none;
       color: inherit;
@@ -415,19 +418,19 @@ if (meetingForm && formMsg) {
       cursor: pointer;
       padding: 2px 6px;
     }
-#tnChatMessages {
-      height: 230px;
+    #tnAiLog {
+      height: 240px;
       overflow-y: auto;
       padding: 12px 14px;
       white-space: pre-line;
     }
-    #tnChatFooter {
+    #tnAiForm {
       display: flex;
       gap: 6px;
       padding: 8px;
       border-top: 1px solid rgba(148, 163, 184, 0.22);
     }
-    #tnChatInput {
+    #tnAiInput {
       flex: 1;
       padding: 8px 10px;
       border-radius: 8px;
@@ -437,7 +440,7 @@ if (meetingForm && formMsg) {
       font-size: 13px;
       outline: none;
     }
-    #tnChatSend {
+    #tnAiSend {
       padding: 8px 12px;
       border-radius: 8px;
       border: none;
@@ -447,67 +450,60 @@ if (meetingForm && formMsg) {
       cursor: pointer;
     }
   `;
-  document.head.appendChild(chatStyle);
+  document.head.appendChild(style);
 
-  const fab = document.createElement("button");
-  fab.id = "tnChatFab";
-  fab.type = "button";
-  fab.textContent = "Ask ThreatNexa";
+  const btn = document.createElement("button");
+  btn.id = "tnAiBtn";
+  btn.type = "button";
+  btn.textContent = "Ask ThreatNexa";
 
-  const drawer = document.createElement("div");
-  drawer.id = "tnChatDrawer";
-  drawer.setAttribute("role", "dialog");
-  drawer.setAttribute("aria-label", "ThreatNexa AI Assistant");
-  drawer.innerHTML = `
-    <div id="tnChatHeader">
+  const box = document.createElement("div");
+  box.id = "tnAiBox";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-label", "ThreatNexa AI Assistant");
+  box.innerHTML = `
+    <div id="tnAiHead">
       <span>ThreatNexa AI Assistant</span>
-      <button id="tnChatClose" type="button" aria-label="Close chat">×</button>
+      <button id="tnAiClose" type="button" aria-label="Close chat">?</button>
     </div>
-    <div id="tnChatMessages">Assistant: Hi! Ask any question about ThreatNexa monitoring, costs/pricing, or having ThreatNexa manage alerts for your team.</div>
-    <form id="tnChatFooter">
-      <input id="tnChatInput" type="text" placeholder="Ask about costs, monitoring, or support..." autocomplete="off" />
-      <button id="tnChatSend" type="submit">Send</button>
+    <div id="tnAiLog">Assistant: Hi! Type any question about ThreatNexa monitoring, costs, roles, or ThreatNexa managed support.</div>
+    <form id="tnAiForm">
+      <input id="tnAiInput" type="text" placeholder="Type your question..." autocomplete="off" />
+      <button id="tnAiSend" type="submit">Send</button>
     </form>
   `;
 
-  document.body.appendChild(fab);
-  document.body.appendChild(drawer);
+  document.body.appendChild(btn);
+  document.body.appendChild(box);
 
-  const messagesEl = drawer.querySelector("#tnChatMessages");
-  const inputEl = drawer.querySelector("#tnChatInput");
-  const closeEl = drawer.querySelector("#tnChatClose");
-  const formEl = drawer.querySelector("#tnChatFooter");
+  const log = box.querySelector("#tnAiLog");
+  const input = box.querySelector("#tnAiInput");
+  const closeBtn = box.querySelector("#tnAiClose");
+  const form = box.querySelector("#tnAiForm");
 
-  function appendTurn(questionText) {
-    const trimmed = (questionText || "").trim();
-    if (!trimmed) return;
-    const answer = generateAssistantReply(trimmed);
-    messagesEl.textContent += `\n\nYou: ${trimmed}\nAssistant: ${answer}`;
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+  function ask(rawText) {
+    const text = (rawText || "").trim();
+    if (!text) return;
+    const reply = answerAnyCustomerQuestion(text);
+    log.textContent += `\n\nYou: ${text}\nAssistant: ${reply}`;
+    log.scrollTop = log.scrollHeight;
   }
 
-  fab.addEventListener("click", () => {
-    drawer.classList.toggle("open");
-    if (drawer.classList.contains("open") && inputEl) {
-      inputEl.focus();
+  btn.addEventListener("click", () => {
+    box.classList.toggle("open");
+    if (box.classList.contains("open") && input) {
+      input.focus();
     }
   });
 
-  closeEl.addEventListener("click", () => {
-    drawer.classList.remove("open");
+  closeBtn.addEventListener("click", () => {
+    box.classList.remove("open");
   });
 
-  });
-
-  formEl.addEventListener("submit", (e) => {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const val = inputEl.value;
-    inputEl.value = "";
-    appendTurn(val);
+    const val = input.value;
+    input.value = "";
+    ask(val);
   });
-
-  window.ThreatNexaAssistant = {
-    MANAGED_SUPPORT_RULES,
-    generateAssistantReply
-  };
 })();
