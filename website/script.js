@@ -294,10 +294,13 @@ if (meetingForm && formMsg) {
 (() => {
   // Replace with exact tier/add-on rates whenever finalized
   const COST_ANSWER = [
-    "Pricing details are shared clearly whenever you ask about costs or plans (no upfront payment wall is shown on the landing page).",
-    "? Plans (Level 1 / Level 2 / Level 3): Tailored to endpoint count and policy/audit depth.",
-    "? ThreatNexa Managed Support Add-on: Optional co-managed alert monitoring where ThreatNexa views, acknowledges, and resolves alerts like the Boss view, strictly restricted to System Number and Employee ID only."
-  ].join("\n");
+      "Pricing details are shared clearly whenever you ask about costs or plans (no upfront payment wall is shown on the landing page).",
+      "? Level 1 (Core Hygiene & Endpoint Visibility): ?149 / endpoint / month or ?1,499 / endpoint / year.",
+      "? Level 2 (Active Threat & Persistence Watch): ?249 / endpoint / month or ?2,499 / endpoint / year.",
+      "? Level 3 (Full Integrity & Forensic Guard): ?349 / endpoint / month or ?3,499 / endpoint / year.",
+      "? ThreatNexa Managed Support Add-On: + ?199 / endpoint / month (min. 10 endpoints or ?1,999/mo base) or + ?1,999 / endpoint / year ? full alert triage (view, acknowledge, resolve) restricted strictly to System Number and Employee ID only (no company data, personal profiles, or employee removal).",
+      "? Volume Discounts: 1?25 endpoints at standard rate (5-endpoint min for Levels 1?3; 10-endpoint min for Managed Support), 26?100 endpoints get 10% off, and 100+ endpoints get 20% off with custom onboarding/SLA."
+    ].join("\n");
 
   const SUPPORT_ANSWER = [
       "Yes ? if you ask ThreatNexa to monitor for you, we provide maximum monitoring and alert permissions (viewing, acknowledging, and resolving alerts at full operational depth).\nStrict privacy & safety restrictions:\n? Allowed: Maximum monitoring and alert actions (view, acknowledge, resolve) using only System Number or Employee ID.\n? Blocked: Cannot view company data, cannot view employee personal data, and cannot remove employees."
