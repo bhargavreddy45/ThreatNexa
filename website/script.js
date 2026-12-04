@@ -415,23 +415,7 @@ if (meetingForm && formMsg) {
       cursor: pointer;
       padding: 2px 6px;
     }
-    #tnChatQuick {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .tn-chip {
-      font-size: 11.5px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.12);
-      color: inherit;
-      cursor: pointer;
-    }
-    #tnChatMessages {
+#tnChatMessages {
       height: 230px;
       overflow-y: auto;
       padding: 12px 14px;
