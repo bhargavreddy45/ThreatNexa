@@ -290,52 +290,86 @@ if (meetingForm && formMsg) {
   });
 }
 
-// 9. AI Chatbox (No Suggestion Buttons, Answers Any Customer Question)
+// 9. AI Chatbox (No Suggestion Buttons, Clear Level & Pricing Answers)
 (() => {
-  // Replace with exact tier/add-on rates whenever finalized
-  const COST_ANSWER = [
-      "Pricing details are shared clearly whenever you ask about costs or plans (no upfront payment wall is shown on the landing page).",
-      "? Level 1 (Core Hygiene & Endpoint Visibility): ?149 / endpoint / month or ?1,499 / endpoint / year.",
-      "? Level 2 (Active Threat & Persistence Watch): ?249 / endpoint / month or ?2,499 / endpoint / year.",
-      "? Level 3 (Full Integrity & Forensic Guard): ?349 / endpoint / month or ?3,499 / endpoint / year.",
-      "? ThreatNexa Managed Support Add-On: + ?199 / endpoint / month (min. 10 endpoints or ?1,999/mo base) or + ?1,999 / endpoint / year ? full alert triage (view, acknowledge, resolve) restricted strictly to System Number and Employee ID only (no company data, personal profiles, or employee removal).",
-      "? Volume Discounts: 1?25 endpoints at standard rate (5-endpoint min for Levels 1?3; 10-endpoint min for Managed Support), 26?100 endpoints get 10% off, and 100+ endpoints get 20% off with custom onboarding/SLA."
-    ].join("\n");
+  const LEVEL_1_ANSWER = [
+    "Level 1 - Core Hygiene & Endpoint Visibility:",
+    "- Price: Rs. 149 / endpoint / month (or Rs. 1,499 / endpoint / year, ~15% off).",
+    "- Minimum: 5 endpoints.",
+    "- Included: Port hygiene, system health (CPU/RAM/disk), malware process watch, USB/removable media watch, role-based dashboards (Boss, Manager, Employee), and login/attendance tracking."
+  ].join("\n");
+
+  const LEVEL_2_ANSWER = [
+    "Level 2 - Active Threat & Persistence Watch:",
+    "- Price: Rs. 249 / endpoint / month (or Rs. 2,499 / endpoint / year, ~15% off).",
+    "- Minimum: 5 endpoints.",
+    "- Included: Everything in Level 1 + Windows brute-force login detection (Event ID 4625), startup persistence registry watch, remediation approvals, and manager-level team triage."
+  ].join("\n");
+
+  const LEVEL_3_ANSWER = [
+    "Level 3 - Full Integrity & Forensic Guard:",
+    "- Price: Rs. 349 / endpoint / month (or Rs. 3,499 / endpoint / year, ~15% off).",
+    "- Minimum: 5 endpoints.",
+    "- Included: Everything in Level 2 + SHA-256 Configuration File Integrity Monitoring (FIM), forensic audit logs, process termination controls, and strict policy guard rules."
+  ].join("\n");
 
   const SUPPORT_ANSWER = [
-      "Yes ? if you ask ThreatNexa to monitor for you, we provide maximum monitoring and alert permissions (viewing, acknowledging, and resolving alerts at full operational depth).\nStrict privacy & safety restrictions:\n? Allowed: Maximum monitoring and alert actions (view, acknowledge, resolve) using only System Number or Employee ID.\n? Blocked: Cannot view company data, cannot view employee personal data, and cannot remove employees."
-    ].join("\n");
+    "ThreatNexa Managed Support (Optional Co-Managed Monitoring):",
+    "- Price: + Rs. 199 / endpoint / month (min. 10 endpoints or Rs. 1,999/mo base) or + Rs. 1,999 / endpoint / year.",
+    "- How it works: ThreatNexa monitors alongside your team with full alert permissions (view, acknowledge, and resolve alerts).",
+    "- Strict privacy boundaries: ThreatNexa uses only System Number and Employee ID?we cannot view company data, cannot view employee personal profiles, and cannot remove employees."
+  ].join("\n");
+
+  const COST_ANSWER = [
+    "ThreatNexa Plans & Pricing (Per Endpoint):",
+    "",
+    "1. Level 1 (Core Hygiene & Visibility): Rs. 149/mo or Rs. 1,499/yr",
+    "2. Level 2 (Active Threat & Persistence): Rs. 249/mo or Rs. 2,499/yr",
+    "3. Level 3 (Full Integrity & Forensic Guard): Rs. 349/mo or Rs. 3,499/yr",
+    "4. ThreatNexa Managed Support Add-On: + Rs. 199/mo (min. 10 endpoints) or + Rs. 1,999/yr",
+    "",
+    "Volume Discounts:",
+    "- 1-25 endpoints: Standard rate (5-endpoint min for Levels 1-3)",
+    "- 26-100 endpoints: 10% off",
+    "- 100+ endpoints: 20% off + custom onboarding/SLA"
+  ].join("\n");
 
   const ROLES_ANSWER = [
-    "ThreatNexa supports role-based visibility so each user sees only what fits their responsibility:",
-    "? Boss / Executive: Full command and visibility.",
-    "? Manager / Team Lead: Team and directory visibility.",
-    "? Employee: Limited personal/profile scope (no team directory clutter).",
-    "? ThreatNexa Managed Support (optional): Alert triage (view, acknowledge, resolve) by System Number or Employee ID only?no employee management, company details, or employee profiles."
+    "Role-Based Access in ThreatNexa:",
+    "- Boss / Executive: Full command, approvals, and visibility.",
+    "- Manager / Team Lead: Team triage and assigned endpoint visibility.",
+    "- Employee: Limited personal endpoint/profile view.",
+    "- ThreatNexa Managed Support: Full alert triage (view, acknowledge, resolve) by System Number & Employee ID only?no company data, personal data, or employee removal."
   ].join("\n");
 
   function answerAnyCustomerQuestion(rawQuestion) {
     const q = (rawQuestion || "").trim();
     if (!q) {
-      return "Ask any question about ThreatNexa?such as costs/pricing, ThreatNexa managed support monitoring, roles, setup, security coverage, or how to contact us.";
+      return "Ask about Level 1, Level 2, Level 3, costs/pricing, roles, or ThreatNexa Managed Support.";
     }
     const lower = q.toLowerCase();
 
-    const asksCost = /(cost|costs|price|pricing|fee|fees|charge|charges|plan|plans|budget|how much|quote|tier|tiers|level 1|level 2|level 3|l1|l2|l3)/.test(lower);
-    const asksSupport = /(support|monitor|monitoring|soc|manage|managed|co-manage|co-managed|acknowledge|resolve|triage|system number|employee id|company details|employee profile|profiles)/.test(lower);
+    const asksL1 = /(levels*1|l1)/.test(lower);
+    const asksL2 = /(levels*2|l2)/.test(lower);
+    const asksL3 = /(levels*3|l3)/.test(lower);
+    const asksCost = /(cost|costs|price|pricing|fee|fees|charge|charges|plan|plans|budget|how much|quote|discount|tier|tiers)/.test(lower);
+    const asksSupport = /(support|monitor|monitoring|soc|manage|managed|co-manage|co-managed|acknowledge|resolve|triage|system number|employee id|company data|personal data|remove employee)/.test(lower);
     const asksRoles = /(role|roles|boss|manager|employee|permission|permissions|access)/.test(lower);
     const asksSetup = /(install|setup|set up|deploy|start|begin|onboard|onboarding|how does it work|work|demo|trial|test)/.test(lower);
     const asksContact = /(contact|email|mail|meeting|consultation|call|reach|support request)/.test(lower);
 
     const parts = [];
+    if (asksL1) parts.push(LEVEL_1_ANSWER);
+    if (asksL2) parts.push(LEVEL_2_ANSWER);
+    if (asksL3) parts.push(LEVEL_3_ANSWER);
+    if (asksCost && !asksL1 && !asksL2 && !asksL3) parts.push(COST_ANSWER);
     if (asksSupport) parts.push(SUPPORT_ANSWER);
-    if (asksCost) parts.push(COST_ANSWER);
     if (asksRoles && !asksSupport) parts.push(ROLES_ANSWER);
     if (asksSetup) {
-      parts.push("You can test the live alert simulation right on the page, pick services in the coverage selector, or request a consultation using the form?no upfront payment screen blocks exploration.");
+      parts.push("Getting Started: Test the live alert simulator on this page, pick your services in the coverage selector, or submit the consultation form?no upfront payment screen blocks exploration.");
     }
     if (asksContact) {
-      parts.push("You can submit the consultation form on this page or reach ThreatNexa at contact@threatnexa.com for tailored walkthroughs and quotes.");
+      parts.push("Contact ThreatNexa: Submit the consultation form on this page or email contact@threatnexa.in for tailored walkthroughs and quotes.");
     }
 
     if (parts.length > 0) {
@@ -343,8 +377,8 @@ if (meetingForm && formMsg) {
     }
 
     return [
-      `Regarding "${q}": ThreatNexa helps organizations monitor endpoints, catch suspicious activity early, and handle alerts through role-based access or optional ThreatNexa Managed Support.`,
-      "If you want details on costs/plans, ThreatNexa support restrictions (System Number / Employee ID only, alert view/acknowledge/resolve without employee/company/profile access), roles, or getting started, just ask."
+      `Regarding "${q}": ThreatNexa provides 3 endpoint security levels (Rs. 149, Rs. 249, and Rs. 349/endpoint/month) plus optional ThreatNexa Managed Support (+ Rs. 199/endpoint/month).`,
+      "Ask about 'cost', 'Level 1', 'Level 2', 'Level 3', 'Managed Support', or 'roles' for full details."
     ].join(" ");
   }
 
