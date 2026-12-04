@@ -340,13 +340,6 @@ if (meetingForm && formMsg) {
       "Ask about costs/pricing, ThreatNexa support permissions, or how to request a consultation."
     ].join(" ");
   }
-
-  function prefillsSupportInForm() {
-    if (userMessage) {
-      const prefix = "Interested in ThreatNexa Managed Support (alert viewing, acknowledgement & resolution by System Number / Employee ID only).\n\n";
-      if (!userMessage.value.includes("ThreatNexa Managed Support")) {
-        userMessage.value = prefix + userMessage.value;
-      }
       userMessage.scrollIntoView({ behavior: "smooth", block: "center" });
       userMessage.focus();
     }
@@ -486,11 +479,6 @@ if (meetingForm && formMsg) {
       <span>ThreatNexa AI Assistant</span>
       <button id="tnChatClose" type="button" aria-label="Close chat">×</button>
     </div>
-    <div id="tnChatQuick">
-      <button type="button" class="tn-chip" data-q="What are the costs and plans?">Costs &amp; Plans</button>
-      <button type="button" class="tn-chip" data-q="How does ThreatNexa managed support work for alerts and restrictions?">Managed Support</button>
-      <button type="button" class="tn-chip" data-action="request-support">Request Support</button>
-    </div>
     <div id="tnChatMessages">Assistant: Hi! Ask any question about ThreatNexa monitoring, costs/pricing, or having ThreatNexa manage alerts for your team.</div>
     <form id="tnChatFooter">
       <input id="tnChatInput" type="text" placeholder="Ask about costs, monitoring, or support..." autocomplete="off" />
@@ -525,15 +513,6 @@ if (meetingForm && formMsg) {
     drawer.classList.remove("open");
   });
 
-  drawer.querySelectorAll(".tn-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      if (chip.dataset.action === "request-support") {
-        drawer.classList.remove("open");
-        prefillsSupportInForm();
-        return;
-      }
-      appendTurn(chip.dataset.q);
-    });
   });
 
   formEl.addEventListener("submit", (e) => {
