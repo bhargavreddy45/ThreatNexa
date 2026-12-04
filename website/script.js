@@ -334,6 +334,13 @@ if (meetingForm && formMsg) {
     "- 100+ endpoints: 20% off + custom onboarding/SLA"
   ].join("\n");
 
+  const PAYMENT_ANSWER = [
+    "Payment & Billing Methods:",
+    "- No Upfront Payment Wall: You do not pay on the landing page. Once you confirm your endpoint count and level (Level 1, 2, 3, or Managed Support), we send a formal invoice and activation link.",
+    "- Accepted Methods: Business UPI, NEFT / RTGS / IMPS bank transfer, Corporate Credit/Debit Cards, and NetBanking.",
+    "- Billing Cycles: Monthly or Annual (annual billing includes ~15% off and a GST-compliant tax invoice)."
+  ].join("\n");
+
   const ROLES_ANSWER = [
     "Role-Based Access in ThreatNexa:",
     "- Boss / Executive: Full command, approvals, and visibility.",
@@ -357,6 +364,7 @@ if (meetingForm && formMsg) {
     const asksRoles = /(role|roles|boss|manager|employee|permission|permissions|access)/.test(lower);
     const asksSetup = /(install|setup|set up|deploy|start|begin|onboard|onboarding|how does it work|work|demo|trial|test)/.test(lower);
     const asksContact = /(contact|email|mail|meeting|consultation|call|reach|support request)/.test(lower);
+    const asksPayment = /(payment|pay|billing|bill|invoice|upi|neft|rtgs|imps|bank|card|netbanking|gst|refund|subscription)/.test(lower);
 
     const parts = [];
     if (asksL1) parts.push(LEVEL_1_ANSWER);
@@ -364,6 +372,7 @@ if (meetingForm && formMsg) {
     if (asksL3) parts.push(LEVEL_3_ANSWER);
     if (asksCost && !asksL1 && !asksL2 && !asksL3) parts.push(COST_ANSWER);
     if (asksSupport) parts.push(SUPPORT_ANSWER);
+    if (asksPayment) parts.push(PAYMENT_ANSWER);
     if (asksRoles && !asksSupport) parts.push(ROLES_ANSWER);
     if (asksSetup) {
       parts.push("Getting Started: Test the live alert simulator on this page, pick your services in the coverage selector, or submit the consultation form -- no upfront payment screen blocks exploration.");
