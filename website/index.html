@@ -611,6 +611,50 @@
     </div>
   </footer>
 
+  <div id="tnCodeTicker" style="position:fixed;left:16px;bottom:16px;z-index:20;padding:8px 12px;border-radius:10px;background:rgba(11,20,38,0.82);border:1px solid rgba(56,189,248,0.28);color:#7dd3fc;font-family:'JetBrains Mono',monospace;font-size:12px;pointer-events:none;backdrop-filter:blur(6px);">
+    <span id="tnCodeText"></span><span id="tnCursor">_</span>
+  </div>
+
+  <script>
+    (function () {
+      const lines = [
+        "scan --ports --fast",
+        "check firewall --status active",
+        "verify endpoint integrity --ok",
+        "alert triage --zero-spying"
+      ];
+      const textEl = document.getElementById("tnCodeText");
+      const cursorEl = document.getElementById("tnCursor");
+      if (!textEl || !cursorEl) return;
+
+      let lineIdx = 0;
+      let charIdx = 0;
+      let deleting = false;
+
+      setInterval(() => {
+        cursorEl.style.opacity = cursorEl.style.opacity === "0" ? "1" : "0";
+      }, 500);
+
+      setInterval(() => {
+        const current = lines[lineIdx];
+        if (!deleting) {
+          charIdx++;
+          textEl.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            deleting = true;
+          }
+        } else {
+          charIdx--;
+          textEl.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            deleting = false;
+            lineIdx = (lineIdx + 1) % lines.length;
+          }
+        }
+      }, 85);
+    })();
+  </script>
+
   <script src="script.js"></script>
 </body>
 </html>
