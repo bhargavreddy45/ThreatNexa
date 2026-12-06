@@ -97,6 +97,18 @@
       }
     }
   </style>
+<style>
+  .tn-pills { display:flex; gap:8px; overflow-x:auto; padding:8px 0 18px; -webkit-overflow-scrolling:touch; }
+  .tn-pill { min-height:42px; padding:0 15px; border-radius:999px; border:1px solid rgba(56,189,248,.3); background:rgba(15,23,42,.75); color:#e2e8f0; cursor:pointer; white-space:nowrap; }
+  .tn-pill.active { background:#0284c7; border-color:#38bdf8; color:#fff; }
+  .tn-wa-fab, .tn-ai-fab { position:fixed; bottom:16px; z-index:40; min-height:46px; border-radius:999px; border:none; padding:0 16px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-decoration:none; }
+  .tn-wa-fab { left:16px; background:#16a34a; color:#fff; }
+  .tn-ai-fab { right:16px; background:#0284c7; color:#fff; }
+  .tn-ai-box { display:none; position:fixed; right:16px; bottom:72px; width:min(350px,calc(100vw - 32px)); background:#0b1528; border:1px solid rgba(56,189,248,.35); border-radius:16px; padding:14px; z-index:45; color:#f1f5f9; }
+  .tn-ai-box.open { display:block; }
+  .tn-ai-q { display:block; width:100%; text-align:left; margin-top:8px; padding:9px 11px; border-radius:10px; border:1px solid rgba(148,163,184,.25); background:rgba(15,23,42,.9); color:#e2e8f0; cursor:pointer; font-size:13px; }
+  .tn-ai-a { margin-top:10px; padding:10px; border-radius:10px; background:rgba(2,132,199,.18); font-size:13px; line-height:1.5; color:#e0f2fe; }
+</style>
 </head>
 <body>
 
@@ -697,5 +709,85 @@
   </script>
 
   <script src="script.js"></script>
+<a class="tn-wa-fab" href="https://wa.me/919063646125?text=Hi%20ThreatNexa%2C%20I%20would%20like%20to%20connect%20regarding%20security." target="_blank" rel="noopener">WhatsApp</a>
+<button class="tn-ai-fab" id="tnAiBtn" type="button">ThreatNexa AI</button>
+
+<div class="tn-ai-box" id="tnAiBox">
+  <strong>ThreatNexa AI Assistant</strong>
+  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Grounded on ThreatNexa service &amp; privacy scope</div>
+  <button class="tn-ai-q" data-q="privacy">Do you read user files or remove users?</button>
+  <button class="tn-ai-q" data-q="audit">What does the baseline check cover?</button>
+  <button class="tn-ai-q" data-q="consult">How do we start a walkthrough?</button>
+  <div class="tn-ai-a" id="tnAiAns">Pick a question above for a quick answer.</div>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById("tnAiBtn");
+  const box = document.getElementById("tnAiBox");
+  const ans = document.getElementById("tnAiAns");
+  const replies = {
+    privacy: "No. ThreatNexa focuses on system health and threat signals without reading user files, accessing personal profiles, or removing users.",
+    audit: "It highlights exposed services, configuration gaps, and security posture priorities in plain English so lean teams can act quickly.",
+    consult: "Use the consultation form on the page or message via WhatsApp to schedule a direct walkthrough for your team or lab."
+  };
+  if (btn && box) btn.addEventListener("click", () => box.classList.toggle("open"));
+  document.querySelectorAll(".tn-ai-q").forEach(q => q.addEventListener("click", () => {
+    if (ans) ans.textContent = replies[q.dataset.q] || "";
+  }));
+
+  const canvas = document.getElementById("bg3dCanvas");
+  if (!canvas || !window.THREE) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const isMobile = window.innerWidth < 768;
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:!isMobile });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.2 : 1.7));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.z = isMobile ? 6.8 : 5.4;
+
+  const globe = new THREE.Group();
+  scene.add(globe);
+
+  globe.add(new THREE.Mesh(
+    new THREE.SphereGeometry(2.0, isMobile ? 28 : 48, isMobile ? 28 : 48),
+    new THREE.MeshBasicMaterial({ color:0x38bdf8, wireframe:true, transparent:true, opacity:0.18 })
+  ));
+
+  function toVec3(lat, lon, r) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
+  }
+
+  [[17.385,78.4867,13.0827,80.2707],[28.6139,77.209,19.076,72.8777],[12.9716,77.5946,1.3521,103.8198]].forEach(([a1,o1,a2,o2], i) => {
+    const v1 = toVec3(a1,o1,2.02), v2 = toVec3(a2,o2,2.02);
+    const mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.65);
+    const pts = new THREE.QuadraticBezierCurve3(v1, mid, v2).getPoints(isMobile ? 28 : 48);
+    globe.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent:true, opacity:0.65 })
+    ));
+  });
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }, { passive:true });
+
+  (function loop(){
+    requestAnimationFrame(loop);
+    globe.rotation.y += 0.0025;
+    globe.rotation.x = 0.25;
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
 </body>
 </html>
+
+
