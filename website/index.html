@@ -787,7 +787,64 @@
   })();
 })();
 </script>
+<style>
+  #bg3dCanvas { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; z-index:0 !important; pointer-events:none !important; opacity:0.85 !important; }
+  header.header, section.hero, section.section, footer.footer { background-color: rgba(5, 11, 22, 0.58) !important; position:relative; z-index:1; }
+  html[data-theme="light"] header.header, html[data-theme="light"] section.hero, html[data-theme="light"] section.section, html[data-theme="light"] footer.footer { background-color: rgba(248, 250, 252, 0.72) !important; }
+  @media (max-width:768px) { #bg3dCanvas { opacity:0.68 !important; } }
+</style>
+<script>
+(function(){
+  function initGlobe(){
+    var cv = document.getElementById("bg3dCanvas");
+    if (!cv || !window.THREE) return;
+    if (window.__tnGlobeStarted) return;
+    window.__tnGlobeStarted = true;
+    var mob = window.innerWidth < 768;
+    var rdr = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:!mob });
+    rdr.setPixelRatio(Math.min(window.devicePixelRatio||1, mob ? 1.3 : 1.8));
+    rdr.setSize(window.innerWidth, window.innerHeight);
+    var scn = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+    cam.position.z = mob ? 6.4 : 5.0;
+    var grp = new THREE.Group();
+    scn.add(grp);
+    grp.add(new THREE.Mesh(
+      new THREE.SphereGeometry(1.9, mob ? 24 : 36, mob ? 24 : 36),
+      new THREE.MeshBasicMaterial({ color:0x38bdf8, wireframe:true, transparent:true, opacity:0.32 })
+    ));
+    grp.add(new THREE.Mesh(
+      new THREE.TorusGeometry(2.35, 0.014, 8, mob ? 40 : 64),
+      new THREE.MeshBasicMaterial({ color:0x7dd3fc, transparent:true, opacity:0.45 })
+    ));
+    function pt(la,lo,rad){
+      var p=(90-la)*Math.PI/180, t=(lo+180)*Math.PI/180;
+      return new THREE.Vector3(-rad*Math.sin(p)*Math.cos(t), rad*Math.cos(p), rad*Math.sin(p)*Math.sin(t));
+    }
+    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27]].forEach(function(a,i){
+      var v1=pt(a[0],a[1],1.92), v2=pt(a[2],a[3],1.92);
+      var mid=v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.55);
+      var pts=new THREE.QuadraticBezierCurve3(v1,mid,v2).getPoints(mob ? 24 : 40);
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: i%2===0 ? 0x38bdf8 : 0xf43f5e, transparent:true, opacity:0.8 })));
+    });
+    window.addEventListener("resize", function(){
+      cam.aspect = window.innerWidth/window.innerHeight;
+      cam.updateProjectionMatrix();
+      rdr.setSize(window.innerWidth, window.innerHeight);
+    }, { passive:true });
+    (function tick(){
+      requestAnimationFrame(tick);
+      grp.rotation.y += 0.003;
+      grp.rotation.x = 0.28;
+      rdr.render(scn, cam);
+    })();
+  }
+  if (window.THREE) initGlobe();
+  else window.addEventListener("load", initGlobe);
+})();
+</script>
 </body>
 </html>
+
 
 
