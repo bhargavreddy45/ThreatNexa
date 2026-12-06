@@ -843,8 +843,78 @@
   else window.addEventListener("load", initGlobe);
 })();
 </script>
+<script>
+(function(){
+  function runGlobe(){
+    var cv = document.getElementById("bg3dCanvas");
+    if (!cv || !window.THREE || window.__tnGlobeActive) return;
+    window.__tnGlobeActive = true;
+    var mob = window.innerWidth < 768;
+    var rdr = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: !mob });
+    rdr.setPixelRatio(Math.min(window.devicePixelRatio || 1, mob ? 1.25 : 1.75));
+    rdr.setSize(window.innerWidth, window.innerHeight);
+
+    var scn = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    cam.position.z = mob ? 6.2 : 4.8;
+
+    var grp = new THREE.Group();
+    scn.add(grp);
+
+    grp.add(new THREE.Mesh(
+      new THREE.SphereGeometry(1.85, mob ? 24 : 36, mob ? 24 : 36),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.42 })
+    ));
+
+    grp.add(new THREE.Mesh(
+      new THREE.TorusGeometry(2.25, 0.018, 8, mob ? 40 : 64),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
+    ));
+
+    function toVec(lat, lon, r){
+      var p = (90 - lat) * Math.PI / 180;
+      var t = (lon + 180) * Math.PI / 180;
+      return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+    }
+
+    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27],[37.77,-122.41,51.50,-0.12]].forEach(function(a, i){
+      var v1 = toVec(a[0], a[1], 1.87);
+      var v2 = toVec(a[2], a[3], 1.87);
+      var mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.5);
+      var pts = new THREE.QuadraticBezierCurve3(v1, mid, v2).getPoints(mob ? 24 : 40);
+      grp.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.9 })
+      ));
+    });
+
+    window.addEventListener("resize", function(){
+      cam.aspect = window.innerWidth / window.innerHeight;
+      cam.updateProjectionMatrix();
+      rdr.setSize(window.innerWidth, window.innerHeight);
+    }, { passive: true });
+
+    (function anim(){
+      requestAnimationFrame(anim);
+      grp.rotation.y += 0.0035;
+      grp.rotation.x = 0.26;
+      rdr.render(scn, cam);
+    })();
+  }
+
+  if (window.THREE) {
+    runGlobe();
+  } else {
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+    s.onload = runGlobe;
+    document.head.appendChild(s);
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
 
