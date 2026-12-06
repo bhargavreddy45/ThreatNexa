@@ -640,105 +640,6 @@
   </footer>
 
   <!-- Lightweight 3D Three.js Background Scene (Mobile-Optimized) -->
-  <script src="https://unpkg.com/three@0.169.0/build/three.min.js"></script>
-  <script>
-    (function () {
-      const canvas = document.getElementById("bg3dCanvas");
-      if (!canvas || !window.THREE) return;
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      const isMobile = window.innerWidth < 768;
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = isMobile ? 8.2 : 6.8;
-
-      const group = new THREE.Group();
-      scene.add(group);
-
-      // 3D Wireframe Defense Core
-      const coreGeo = new THREE.IcosahedronGeometry(2.1, isMobile ? 1 : 2);
-      const coreMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: isMobile ? 0.16 : 0.22
-      });
-      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-      group.add(coreMesh);
-
-      // Orbital Ring
-      const ringGeo = new THREE.TorusGeometry(2.9, 0.015, 8, isMobile ? 48 : 80);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0x0ea5e9,
-        transparent: true,
-        opacity: 0.28
-      });
-      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-      ringMesh.rotation.x = Math.PI * 0.35;
-      group.add(ringMesh);
-
-      // Floating 3D Threat-Shield Nodes
-      const nodeCount = isMobile ? 90 : 220;
-      const positions = new Float32Array(nodeCount * 3);
-      for (let i = 0; i < nodeCount; i++) {
-        const radius = 3.2 + Math.random() * 3.6;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-        positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-        positions[i * 3 + 2] = radius * Math.cos(phi);
-      }
-      const ptsGeo = new THREE.BufferGeometry();
-      ptsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      const ptsMat = new THREE.PointsMaterial({
-        color: 0x7dd3fc,
-        size: isMobile ? 0.055 : 0.045,
-        transparent: true,
-        opacity: 0.55
-      });
-      const points = new THREE.Points(ptsGeo, ptsMat);
-      group.add(points);
-
-      let targetX = 0;
-      let targetY = 0;
-
-      window.addEventListener("pointermove", (e) => {
-        targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
-        targetY = (e.clientY / window.innerHeight - 0.5) * 0.6;
-      }, { passive: true });
-
-      window.addEventListener("scroll", () => {
-        const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1);
-        const progress = window.scrollY / maxScroll;
-        group.position.y = -progress * 1.1;
-      }, { passive: true });
-
-      window.addEventListener("resize", () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }, { passive: true });
-
-      function animate() {
-        requestAnimationFrame(animate);
-        coreMesh.rotation.y += 0.0022;
-        coreMesh.rotation.x += 0.001;
-        ringMesh.rotation.z -= 0.0018;
-        points.rotation.y -= 0.0012;
-
-        group.rotation.y += (targetX - group.rotation.y) * 0.04;
-        group.rotation.x += (-targetY - group.rotation.x) * 0.04;
-
-        renderer.render(scene, camera);
-      }
-      animate();
-    })();
-  </script>
-
   <script src="script.js"></script>
 <a class="tn-wa-fab" href="https://wa.me/919063646125?text=Hi%20ThreatNexa%2C%20I%20would%20like%20to%20connect%20regarding%20security." target="_blank" rel="noopener">WhatsApp</a>
 <button class="tn-ai-fab" id="tnAiBtn" type="button">ThreatNexa AI</button>
@@ -832,127 +733,192 @@
   html[data-theme="light"] header.header, html[data-theme="light"] section.hero, html[data-theme="light"] section.section, html[data-theme="light"] footer.footer { background-color: rgba(248, 250, 252, 0.72) !important; }
   @media (max-width:768px) { #bg3dCanvas { opacity:0.68 !important; } }
 </style>
+
+
+<style>
+  #bg3dCanvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+  .header { z-index: 30 !important; }
+  .tn-wa-fab, .tn-ai-fab { z-index: 40 !important; }
+  .tn-ai-box { z-index: 45 !important; }
+</style>
 <script>
-(function(){
-  function initGlobe(){
-    var cv = document.getElementById("bg3dCanvas");
-    if (!cv || !window.THREE) return;
-    if (window.__tnGlobeStarted) return;
-    window.__tnGlobeStarted = true;
-    var mob = window.innerWidth < 768;
-    var rdr = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:!mob });
-    rdr.setPixelRatio(Math.min(window.devicePixelRatio||1, mob ? 1.3 : 1.8));
-    rdr.setSize(window.innerWidth, window.innerHeight);
-    var scn = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
-    cam.position.z = mob ? 6.4 : 5.0;
-    var grp = new THREE.Group();
-    scn.add(grp);
-    grp.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.9, mob ? 24 : 36, mob ? 24 : 36),
-      new THREE.MeshBasicMaterial({ color:0x38bdf8, wireframe:true, transparent:true, opacity:0.32 })
-    ));
-    grp.add(new THREE.Mesh(
-      new THREE.TorusGeometry(2.35, 0.014, 8, mob ? 40 : 64),
-      new THREE.MeshBasicMaterial({ color:0x7dd3fc, transparent:true, opacity:0.45 })
-    ));
-    function pt(la,lo,rad){
-      var p=(90-la)*Math.PI/180, t=(lo+180)*Math.PI/180;
-      return new THREE.Vector3(-rad*Math.sin(p)*Math.cos(t), rad*Math.cos(p), rad*Math.sin(p)*Math.sin(t));
+(function () {
+  var canvas = document.getElementById("bg3dCanvas");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.id = "bg3dCanvas";
+    document.body.prepend(canvas);
+  }
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var w = 0, h = 0, dpr = 1, rotY = 0, rotX = 0.28, pointerX = 0, pointerY = 0;
+  var isMobile = window.innerWidth < 768;
+
+  function resize() {
+    isMobile = window.innerWidth < 768;
+    dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("pointermove", function (e) {
+    pointerX = (e.clientX / Math.max(w, 1) - 0.5) * 0.5;
+    pointerY = (e.clientY / Math.max(h, 1) - 0.5) * 0.35;
+  }, { passive: true });
+
+  function project(x, y, z, cx, cy, fov) {
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var x1 = x * cosY - z * sinY;
+    var z1 = z * cosY + x * sinY;
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    var y2 = y * cosX - z1 * sinX;
+    var z2 = z1 * cosX + y * sinX;
+    var scale = fov / (fov + z2 + 420);
+    return { x: cx + x1 * scale, y: cy + y2 * scale, z: z2, s: scale };
+  }
+
+  function latLon(lat, lon, r) {
+    var p = (90 - lat) * Math.PI / 180;
+    var t = (lon + 180) * Math.PI / 180;
+    return {
+      x: -r * Math.sin(p) * Math.cos(t),
+      y: r * Math.cos(p),
+      z: r * Math.sin(p) * Math.sin(t)
+    };
+  }
+
+  var routes = [
+    [17.38, 78.48, 13.08, 80.27],
+    [28.61, 77.20, 19.07, 72.87],
+    [12.97, 77.59, 1.35, 103.81],
+    [22.57, 88.36, 13.08, 80.27],
+    [37.77, -122.41, 51.50, -0.12],
+    [25.20, 55.27, 17.38, 78.48]
+  ];
+
+  var pulse = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    var cx = isMobile ? w * 0.5 : w * 0.68;
+    var cy = isMobile ? h * 0.44 : h * 0.50;
+    var r = isMobile ? Math.min(w, h) * 0.34 : Math.min(w, h) * 0.31;
+    var fov = 620;
+
+    // Soft radial glow behind globe
+    var grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.45);
+    grad.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Latitude rings
+    var latSteps = isMobile ? [-60, -30, 0, 30, 60] : [-75, -50, -25, 0, 25, 50, 75];
+    for (var li = 0; li < latSteps.length; li++) {
+      var lat = latSteps[li];
+      ctx.beginPath();
+      for (var lon = -180; lon <= 180; lon += 12) {
+        var pt3 = latLon(lat, lon, r);
+        var p2 = project(pt3.x, pt3.y, pt3.z, cx, cy, fov);
+        if (lon === -180) ctx.moveTo(p2.x, p2.y);
+        else ctx.lineTo(p2.x, p2.y);
+      }
+      ctx.strokeStyle = lat === 0 ? "rgba(56, 189, 248, 0.34)" : "rgba(56, 189, 248, 0.16)";
+      ctx.lineWidth = lat === 0 ? 1.4 : 0.9;
+      ctx.stroke();
     }
-    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27]].forEach(function(a,i){
-      var v1=pt(a[0],a[1],1.92), v2=pt(a[2],a[3],1.92);
-      var mid=v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.55);
-      var pts=new THREE.QuadraticBezierCurve3(v1,mid,v2).getPoints(mob ? 24 : 40);
-      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: i%2===0 ? 0x38bdf8 : 0xf43f5e, transparent:true, opacity:0.8 })));
-    });
-    window.addEventListener("resize", function(){
-      cam.aspect = window.innerWidth/window.innerHeight;
-      cam.updateProjectionMatrix();
-      rdr.setSize(window.innerWidth, window.innerHeight);
-    }, { passive:true });
-    (function tick(){
-      requestAnimationFrame(tick);
-      grp.rotation.y += 0.003;
-      grp.rotation.x = 0.28;
-      rdr.render(scn, cam);
-    })();
-  }
-  if (window.THREE) initGlobe();
-  else window.addEventListener("load", initGlobe);
-})();
-</script>
-<script>
-(function(){
-  function runGlobe(){
-    var cv = document.getElementById("bg3dCanvas");
-    if (!cv || !window.THREE || window.__tnGlobeActive) return;
-    window.__tnGlobeActive = true;
-    var mob = window.innerWidth < 768;
-    var rdr = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: !mob });
-    rdr.setPixelRatio(Math.min(window.devicePixelRatio || 1, mob ? 1.25 : 1.75));
-    rdr.setSize(window.innerWidth, window.innerHeight);
 
-    var scn = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    cam.position.z = mob ? 6.2 : 4.8;
-
-    var grp = new THREE.Group();
-    scn.add(grp);
-
-    grp.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.85, mob ? 24 : 36, mob ? 24 : 36),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.42 })
-    ));
-
-    grp.add(new THREE.Mesh(
-      new THREE.TorusGeometry(2.25, 0.018, 8, mob ? 40 : 64),
-      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
-    ));
-
-    function toVec(lat, lon, r){
-      var p = (90 - lat) * Math.PI / 180;
-      var t = (lon + 180) * Math.PI / 180;
-      return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
+    // Longitude meridians
+    var lonStep = isMobile ? 30 : 20;
+    for (var m = -180; m < 180; m += lonStep) {
+      ctx.beginPath();
+      for (var la = -90; la <= 90; la += 10) {
+        var mp3 = latLon(la, m, r);
+        var mp2 = project(mp3.x, mp3.y, mp3.z, cx, cy, fov);
+        if (la === -90) ctx.moveTo(mp2.x, mp2.y);
+        else ctx.lineTo(mp2.x, mp2.y);
+      }
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.15)";
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
     }
 
-    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27],[37.77,-122.41,51.50,-0.12]].forEach(function(a, i){
-      var v1 = toVec(a[0], a[1], 1.87);
-      var v2 = toVec(a[2], a[3], 1.87);
-      var mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.5);
-      var pts = new THREE.QuadraticBezierCurve3(v1, mid, v2).getPoints(mob ? 24 : 40);
-      grp.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.9 })
-      ));
-    });
+    // Outer orbital shield ring
+    ctx.beginPath();
+    for (var a = 0; a <= 360; a += 6) {
+      var rad = a * Math.PI / 180;
+      var ox = Math.cos(rad) * (r * 1.24);
+      var oy = Math.sin(rad) * (r * 0.28);
+      var oz = Math.sin(rad) * (r * 1.24);
+      var op = project(ox, oy, oz, cx, cy, fov);
+      if (a === 0) ctx.moveTo(op.x, op.y);
+      else ctx.lineTo(op.x, op.y);
+    }
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.36)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
-    window.addEventListener("resize", function(){
-      cam.aspect = window.innerWidth / window.innerHeight;
-      cam.updateProjectionMatrix();
-      rdr.setSize(window.innerWidth, window.innerHeight);
-    }, { passive: true });
+    // Animated 3D defense arcs + moving packet nodes
+    pulse = (pulse + 0.012) % 1;
+    for (var ri = 0; ri < routes.length; ri++) {
+      var rt = routes[ri];
+      var s3 = latLon(rt[0], rt[1], r);
+      var e3 = latLon(rt[2], rt[3], r);
+      var mx = (s3.x + e3.x) * 0.5 * 1.38;
+      var my = (s3.y + e3.y) * 0.5 * 1.38;
+      var mz = (s3.z + e3.z) * 0.5 * 1.38;
 
-    (function anim(){
-      requestAnimationFrame(anim);
-      grp.rotation.y += 0.0035;
-      grp.rotation.x = 0.26;
-      rdr.render(scn, cam);
-    })();
+      ctx.beginPath();
+      var steps = 28;
+      var pulsePt = null;
+      var targetT = (pulse + ri * 0.17) % 1;
+      for (var st = 0; st <= steps; st++) {
+        var t = st / steps;
+        var inv = 1 - t;
+        var bx = inv * inv * s3.x + 2 * inv * t * mx + t * t * e3.x;
+        var by = inv * inv * s3.y + 2 * inv * t * my + t * t * e3.y;
+        var bz = inv * inv * s3.z + 2 * inv * t * mz + t * t * e3.z;
+        var bp = project(bx, by, bz, cx, cy, fov);
+        if (st === 0) ctx.moveTo(bp.x, bp.y);
+        else ctx.lineTo(bp.x, bp.y);
+        if (Math.abs(t - targetT) < 0.04) pulsePt = bp;
+      }
+      ctx.strokeStyle = ri % 2 === 0 ? "rgba(56, 189, 248, 0.62)" : "rgba(244, 63, 94, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (pulsePt) {
+        ctx.fillStyle = ri % 2 === 0 ? "#7dd3fc" : "#fda4af";
+        ctx.beginPath();
+        ctx.arc(pulsePt.x, pulsePt.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    rotY += 0.0045 + pointerX * 0.01;
+    rotX += ((0.28 + pointerY) - rotX) * 0.05;
+    requestAnimationFrame(draw);
   }
-
-  if (window.THREE) {
-    runGlobe();
-  } else {
-    var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
-    s.onload = runGlobe;
-    document.head.appendChild(s);
-  }
+  draw();
 })();
 </script>
 </body>
 </html>
+
 
 
 
