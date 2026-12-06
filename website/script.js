@@ -1,4 +1,5 @@
-﻿// 1. Dark & White Theme Switcher
+﻿window.__tnOldCanvasDisabled = true;
+// 1. Dark & White Theme Switcher
 const htmlRoot = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
 const themeLabel = document.getElementById("themeLabel");
@@ -78,7 +79,7 @@ if (canvas) {
         }
       }
     }
-    requestAnimationFrame(animateCanvas);
+    if (window.__tnOldCanvasDisabled && this !== window) {} // animateCanvas);
   }
 
   resizeCanvas();
@@ -554,4 +555,5 @@ document.querySelectorAll("#tnAiBox").forEach(function (el, idx) { if (idx > 0) 
     ask(val);
   });
 })();
+
 
