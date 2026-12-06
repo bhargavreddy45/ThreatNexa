@@ -47,14 +47,14 @@
   <link rel="shortcut icon" href="https://threatnexa.in/favicon.ico" />
 
   
+
 <style>
   #bg3dCanvas {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
+    inset: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    z-index: 1 !important;
+    z-index: 0 !important;
     pointer-events: none !important;
     display: block !important;
   }
@@ -62,11 +62,17 @@
     position: relative;
     z-index: 2;
   }
+  .cmd-window, .info-card, .step-box, .planner-box, .contact-card {
+    position: relative;
+    z-index: 3;
+  }
   .tn-wa-fab, .tn-ai-fab { z-index: 40 !important; }
   .tn-ai-box { z-index: 45 !important; }
 </style>
 <script>
 (function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
   var canvas = document.getElementById("bg3dCanvas");
   if (!canvas) {
     canvas = document.createElement("canvas");
@@ -76,7 +82,7 @@
   var ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  var w = 0, h = 0, dpr = 1, rotY = 0, rotX = 0.25, pointerX = 0, pointerY = 0;
+  var w = 0, h = 0, dpr = 1, rotY = 0, rotX = 0.22, targetRotY = 0, targetRotX = 0.22;
   var isMobile = window.innerWidth < 768;
 
   function resize() {
@@ -90,9 +96,10 @@
   }
   resize();
   window.addEventListener("resize", resize, { passive: true });
+
   window.addEventListener("pointermove", function (e) {
-    pointerX = (e.clientX / Math.max(w, 1) - 0.5) * 0.45;
-    pointerY = (e.clientY / Math.max(h, 1) - 0.5) * 0.3;
+    targetRotY = (e.clientX / Math.max(w, 1) - 0.5) * 0.35;
+    targetRotX = 0.22 + (0.5 - e.clientY / Math.max(h, 1)) * 0.22;
   }, { passive: true });
 
   function project(x, y, z, cx, cy, fov) {
@@ -102,8 +109,8 @@
     var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
     var y2 = y * cosX - z1 * sinX;
     var z2 = z1 * cosX + y * sinX;
-    var scale = fov / (fov + z2 + 420);
-    return { x: cx + x1 * scale, y: cy + y2 * scale, z: z2, s: scale };
+    var scale = fov / (fov + z2 + 460);
+    return { x: cx + x1 * scale, y: cy + y2 * scale, z: z2 };
   }
 
   function latLon(lat, lon, r) {
@@ -116,112 +123,104 @@
     };
   }
 
-  var routes = [
-    [17.38, 78.48, 13.08, 80.27],
-    [28.61, 77.20, 19.07, 72.87],
-    [12.97, 77.59, 1.35, 103.81],
-    [22.57, 88.36, 13.08, 80.27],
-    [37.77, -122.41, 51.50, -0.12],
-    [25.20, 55.27, 17.38, 78.48]
-  ];
+  // Subtle ambient nodes around the 3D sphere
+  var nodes = [];
+  var count = isMobile ? 22 : 42;
+  for (var i = 0; i < count; i++) {
+    var u = ((i * 73) % 100) / 100;
+    var v = ((i * 37) % 100) / 100;
+    var theta = u * Math.PI * 2;
+    var phi = Math.acos(2 * v - 1);
+    var rad = 1.15 + ((i * 19) % 25) / 100;
+    nodes.push({
+      theta: theta,
+      phi: phi,
+      radFactor: rad,
+      speed: 0.0004 + (i % 5) * 0.00012,
+      size: i % 4 === 0 ? 2.1 : 1.4
+    });
+  }
 
-  var pulse = 0;
   function draw() {
     ctx.clearRect(0, 0, w, h);
-    var cx = w * 0.5;
-    var cy = h * 0.5;
-    var r = isMobile ? Math.min(w, h) * 0.44 : Math.min(w, h) * 0.42;
-    var fov = 620;
+    var cx = isMobile ? w * 0.5 : w * 0.72;
+    var cy = isMobile ? h * 0.42 : h * 0.48;
+    var r = isMobile ? Math.min(w, h) * 0.34 : Math.min(w, h) * 0.30;
+    var fov = 650;
 
-    var grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.5);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.14)");
-    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = grad;
+    // Soft ambient radial glow
+    var glow = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.5);
+    glow.addColorStop(0, "rgba(56, 189, 248, 0.09)");
+    glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+    ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(cx, cy, r * 1.5, 0, Math.PI * 2);
     ctx.fill();
 
-    var latSteps = isMobile ? [-60, -30, 0, 30, 60] : [-75, -50, -25, 0, 25, 50, 75];
-    for (var li = 0; li < latSteps.length; li++) {
-      var lat = latSteps[li];
+    // Clean latitude rings
+    var lats = isMobile ? [-45, 0, 45] : [-60, -30, 0, 30, 60];
+    for (var li = 0; li < lats.length; li++) {
       ctx.beginPath();
-      for (var lon = -180; lon <= 180; lon += 12) {
-        var pt3 = latLon(lat, lon, r);
-        var p2 = project(pt3.x, pt3.y, pt3.z, cx, cy, fov);
-        if (lon === -180) ctx.moveTo(p2.x, p2.y);
-        else ctx.lineTo(p2.x, p2.y);
+      for (var lon = -180; lon <= 180; lon += 10) {
+        var pt = latLon(lats[li], lon, r);
+        var pr = project(pt.x, pt.y, pt.z, cx, cy, fov);
+        if (lon === -180) ctx.moveTo(pr.x, pr.y);
+        else ctx.lineTo(pr.x, pr.y);
       }
-      ctx.strokeStyle = lat === 0 ? "rgba(56, 189, 248, 0.34)" : "rgba(56, 189, 248, 0.16)";
-      ctx.lineWidth = lat === 0 ? 1.4 : 0.9;
+      ctx.strokeStyle = lats[li] === 0 ? "rgba(56, 189, 248, 0.18)" : "rgba(56, 189, 248, 0.09)";
+      ctx.lineWidth = lats[li] === 0 ? 1.1 : 0.8;
       ctx.stroke();
     }
 
-    var lonStep = isMobile ? 30 : 20;
-    for (var m = -180; m < 180; m += lonStep) {
+    // Clean longitude lines
+    var stepLon = isMobile ? 36 : 24;
+    for (var m = -180; m < 180; m += stepLon) {
       ctx.beginPath();
       for (var la = -90; la <= 90; la += 10) {
-        var mp3 = latLon(la, m, r);
-        var mp2 = project(mp3.x, mp3.y, mp3.z, cx, cy, fov);
-        if (la === -90) ctx.moveTo(mp2.x, mp2.y);
-        else ctx.lineTo(mp2.x, mp2.y);
+        var mpt = latLon(la, m, r);
+        var mpr = project(mpt.x, mpt.y, mpt.z, cx, cy, fov);
+        if (la === -90) ctx.moveTo(mpr.x, mpr.y);
+        else ctx.lineTo(mpr.x, mpr.y);
       }
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.15)";
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.085)";
+      ctx.lineWidth = 0.8;
       ctx.stroke();
     }
 
+    // Gentle orbital ring
     ctx.beginPath();
-    for (var a = 0; a <= 360; a += 6) {
-      var rad = a * Math.PI / 180;
-      var ox = Math.cos(rad) * (r * 1.22);
-      var oy = Math.sin(rad) * (r * 0.28);
-      var oz = Math.sin(rad) * (r * 1.22);
-      var op = project(ox, oy, oz, cx, cy, fov);
-      if (a === 0) ctx.moveTo(op.x, op.y);
-      else ctx.lineTo(op.x, op.y);
+    for (var deg = 0; deg <= 360; deg += 6) {
+      var radA = deg * Math.PI / 180;
+      var ox = Math.cos(radA) * (r * 1.24);
+      var oy = Math.sin(radA) * (r * 0.22);
+      var oz = Math.sin(radA) * (r * 1.24);
+      var opr = project(ox, oy, oz, cx, cy, fov);
+      if (deg === 0) ctx.moveTo(opr.x, opr.y);
+      else ctx.lineTo(opr.x, opr.y);
     }
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.36)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 1;
     ctx.stroke();
 
-    pulse = (pulse + 0.012) % 1;
-    for (var ri = 0; ri < routes.length; ri++) {
-      var rt = routes[ri];
-      var s3 = latLon(rt[0], rt[1], r);
-      var e3 = latLon(rt[2], rt[3], r);
-      var mx = (s3.x + e3.x) * 0.5 * 1.38;
-      var my = (s3.y + e3.y) * 0.5 * 1.38;
-      var mz = (s3.z + e3.z) * 0.5 * 1.38;
-
+    // Floating 3D cyber-shield nodes
+    for (var ni = 0; ni < nodes.length; ni++) {
+      var nd = nodes[ni];
+      nd.theta += nd.speed;
+      var nr = r * nd.radFactor;
+      var nx = nr * Math.sin(nd.phi) * Math.cos(nd.theta);
+      var ny = nr * Math.cos(nd.phi);
+      var nz = nr * Math.sin(nd.phi) * Math.sin(nd.theta);
+      var npr = project(nx, ny, nz, cx, cy, fov);
+      var depthAlpha = Math.max(0.12, Math.min(0.55, (npr.z + r) / (2 * r)));
+      ctx.fillStyle = "rgba(125, 211, 252, " + depthAlpha.toFixed(2) + ")";
       ctx.beginPath();
-      var steps = 28;
-      var pulsePt = null;
-      var targetT = (pulse + ri * 0.17) % 1;
-      for (var st = 0; st <= steps; st++) {
-        var t = st / steps;
-        var inv = 1 - t;
-        var bx = inv * inv * s3.x + 2 * inv * t * mx + t * t * e3.x;
-        var by = inv * inv * s3.y + 2 * inv * t * my + t * t * e3.y;
-        var bz = inv * inv * s3.z + 2 * inv * t * mz + t * t * e3.z;
-        var bp = project(bx, by, bz, cx, cy, fov);
-        if (st === 0) ctx.moveTo(bp.x, bp.y);
-        else ctx.lineTo(bp.x, bp.y);
-        if (Math.abs(t - targetT) < 0.04) pulsePt = bp;
-      }
-      ctx.strokeStyle = ri % 2 === 0 ? "rgba(56, 189, 248, 0.62)" : "rgba(244, 63, 94, 0.55)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      if (pulsePt) {
-        ctx.fillStyle = ri % 2 === 0 ? "#7dd3fc" : "#fda4af";
-        ctx.beginPath();
-        ctx.arc(pulsePt.x, pulsePt.y, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.arc(npr.x, npr.y, nd.size, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    rotY += 0.0045 + pointerX * 0.01;
-    rotX += ((0.25 + pointerY) - rotX) * 0.05;
+    rotY += 0.0022;
+    rotY += (targetRotY - rotY) * 0.02;
+    rotX += (targetRotX - rotX) * 0.03;
     requestAnimationFrame(draw);
   }
   draw();
@@ -229,6 +228,7 @@
 </script>
 </body>
 </html>
+
 
 
 
