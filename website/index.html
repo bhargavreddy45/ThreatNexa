@@ -740,220 +740,141 @@
   </script>
 
   <script src="script.js"></script>
+<style>
+  /* Fail-safe visibility so content never stays blank or hidden */
+  html, body { opacity: 1 !important; visibility: visible !important; }
+  .reveal, [data-reveal] { opacity: 1 !important; transform: none !important; }
+
+  /* Full-page subtle 3D sphere & nodes behind UI */
+  #tnClean3d {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .header, section, footer { position: relative; z-index: 2; }
+  .cmd-window, .info-card, .step-box, .planner-box, .contact-card { position: relative; z-index: 3; }
+
+  /* Mobile-safe WhatsApp & ThreatNexa AI controls */
+  .tn-wa-fab, .tn-ai-fab {
+    position: fixed;
+    bottom: 16px;
+    z-index: 40;
+    min-height: 44px;
+    border-radius: 999px;
+    border: none;
+    padding: 0 15px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .tn-wa-fab { left: 16px; background: #16a34a; color: #fff; }
+  .tn-ai-fab { right: 16px; background: #0284c7; color: #fff; }
+  .tn-ai-box {
+    display: none;
+    position: fixed;
+    right: 16px;
+    bottom: 68px;
+    width: min(350px, calc(100vw - 32px));
+    background: #0b1528;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 14px;
+    z-index: 45;
+    color: #f1f5f9;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+  .tn-ai-box.open { display: block; }
+  .tn-ai-q {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(15, 23, 42, 0.9);
+    color: #e2e8f0;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .tn-ai-a {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(2, 132, 199, 0.18);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #e0f2fe;
+  }
+</style>
+
 <a class="tn-wa-fab" href="https://wa.me/919063646125?text=Hi%20ThreatNexa%2C%20I%20would%20like%20to%20connect%20regarding%20security." target="_blank" rel="noopener">WhatsApp</a>
 <button class="tn-ai-fab" id="tnAiBtn" type="button">ThreatNexa AI</button>
 
 <div class="tn-ai-box" id="tnAiBox">
-  <strong>ThreatNexa AI Assistant</strong>
-  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Grounded on ThreatNexa service &amp; privacy scope</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong>ThreatNexa AI Assistant</strong>
+    <button type="button" id="tnAiClose" style="background:none;border:none;color:#94a3b8;font-size:18px;cursor:pointer;line-height:1;">&times;</button>
+  </div>
+  <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Services, Privacy Scope &amp; Admin Levels 01–03</div>
+  <button class="tn-ai-q" data-q="levels">Compare Admin Levels 01, 02 &amp; 03</button>
   <button class="tn-ai-q" data-q="privacy">Do you read user files or remove users?</button>
-  <button class="tn-ai-q" data-q="audit">What does the baseline check cover?</button>
-  <button class="tn-ai-q" data-q="consult">How do we start a walkthrough?</button>
-  <div class="tn-ai-a" id="tnAiAns">Pick a question above for a quick answer.</div>
+  <button class="tn-ai-q" data-q="audit">What happens in the 48-hour baseline check?</button>
+  <button class="tn-ai-q" data-q="pilot">How do startups or colleges start?</button>
+  <div style="display:flex;gap:6px;margin-top:8px;">
+    <input id="tnAiInput" type="text" placeholder="Ask about levels, privacy, labs..." style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#0f172a;color:#f1f5f9;font-size:12px;" />
+    <button id="tnAiAskBtn" type="button" style="padding:0 12px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Ask</button>
+  </div>
+  <div class="tn-ai-a" id="tnAiAns">Pick a topic or ask a question about ThreatNexa.</div>
 </div>
 
 <script>
-(function(){
-  const btn = document.getElementById("tnAiBtn");
-  const box = document.getElementById("tnAiBox");
-  const ans = document.getElementById("tnAiAns");
-  const replies = {
-    privacy: "No. ThreatNexa focuses on system health and threat signals without reading user files, accessing personal profiles, or removing users.",
-    audit: "It highlights exposed services, configuration gaps, and security posture priorities in plain English so lean teams can act quickly.",
-    consult: "Use the consultation form on the page or message via WhatsApp to schedule a direct walkthrough for your team or lab."
+(function () {
+  var btn = document.getElementById("tnAiBtn");
+  var closeBtn = document.getElementById("tnAiClose");
+  var box = document.getElementById("tnAiBox");
+  var ans = document.getElementById("tnAiAns");
+  var askBtn = document.getElementById("tnAiAskBtn");
+  var askInp = document.getElementById("tnAiInput");
+
+  var kb = {
+    levels: "Level 01 (Baseline Admin): Non-intrusive system posture & port review with plain-English fixes. Level 02 (Active Triage Admin): Continuous login/process alerts & guided containment. Level 03 (Custom Environment Admin): Tailored rules & direct walkthroughs for multi-system or lab environments.",
+    privacy: "No. ThreatNexa checks Windows system health and security posture without reading user files, accessing personal profiles, or removing users.",
+    audit: "Within 48 hours, we review exposed ports, firewall posture, and configuration gaps and provide clear, plain-English priorities.",
+    pilot: "Startups and colleges can start with a lightweight walkthrough or pilot on selected systems. Use the consultation form or WhatsApp to connect."
   };
-  if (btn && box) btn.addEventListener("click", () => box.classList.toggle("open"));
-  document.querySelectorAll(".tn-ai-q").forEach(q => q.addEventListener("click", () => {
-    if (ans) ans.textContent = replies[q.dataset.q] || "";
-  }));
 
-  const canvas = document.getElementById("bg3dCanvas");
-  if (!canvas || !window.THREE) return;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (btn && box) btn.addEventListener("click", function () { box.classList.toggle("open"); });
+  if (closeBtn && box) closeBtn.addEventListener("click", function () { box.classList.remove("open"); });
 
-  const isMobile = window.innerWidth < 768;
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:!isMobile });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.2 : 1.7));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.z = isMobile ? 6.8 : 5.4;
-
-  const globe = new THREE.Group();
-  scene.add(globe);
-
-  globe.add(new THREE.Mesh(
-    new THREE.SphereGeometry(2.0, isMobile ? 28 : 48, isMobile ? 28 : 48),
-    new THREE.MeshBasicMaterial({ color:0x38bdf8, wireframe:true, transparent:true, opacity:0.18 })
-  ));
-
-  function toVec3(lat, lon, r) {
-    const phi = (90 - lat) * Math.PI / 180;
-    const theta = (lon + 180) * Math.PI / 180;
-    return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
-  }
-
-  [[17.385,78.4867,13.0827,80.2707],[28.6139,77.209,19.076,72.8777],[12.9716,77.5946,1.3521,103.8198]].forEach(([a1,o1,a2,o2], i) => {
-    const v1 = toVec3(a1,o1,2.02), v2 = toVec3(a2,o2,2.02);
-    const mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.65);
-    const pts = new THREE.QuadraticBezierCurve3(v1, mid, v2).getPoints(isMobile ? 28 : 48);
-    globe.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent:true, opacity:0.65 })
-    ));
+  document.querySelectorAll(".tn-ai-q").forEach(function (qBtn) {
+    qBtn.addEventListener("click", function () {
+      if (ans) ans.textContent = kb[qBtn.dataset.q] || "";
+    });
   });
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  }, { passive:true });
-
-  (function loop(){
-    requestAnimationFrame(loop);
-    globe.rotation.y += 0.0025;
-    globe.rotation.x = 0.25;
-    renderer.render(scene, camera);
-  })();
-})();
-</script>
-<style>
-  #bg3dCanvas { position:fixed !important; inset:0 !important; width:100% !important; height:100% !important; z-index:0 !important; pointer-events:none !important; opacity:0.85 !important; }
-  header.header, section.hero, section.section, footer.footer { background-color: rgba(5, 11, 22, 0.58) !important; position:relative; z-index:1; }
-  html[data-theme="light"] header.header, html[data-theme="light"] section.hero, html[data-theme="light"] section.section, html[data-theme="light"] footer.footer { background-color: rgba(248, 250, 252, 0.72) !important; }
-  @media (max-width:768px) { #bg3dCanvas { opacity:0.68 !important; } }
-</style>
-<script>
-(function(){
-  function initGlobe(){
-    var cv = document.getElementById("bg3dCanvas");
-    if (!cv || !window.THREE) return;
-    if (window.__tnGlobeStarted) return;
-    window.__tnGlobeStarted = true;
-    var mob = window.innerWidth < 768;
-    var rdr = new THREE.WebGLRenderer({ canvas:cv, alpha:true, antialias:!mob });
-    rdr.setPixelRatio(Math.min(window.devicePixelRatio||1, mob ? 1.3 : 1.8));
-    rdr.setSize(window.innerWidth, window.innerHeight);
-    var scn = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
-    cam.position.z = mob ? 6.4 : 5.0;
-    var grp = new THREE.Group();
-    scn.add(grp);
-    grp.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.9, mob ? 24 : 36, mob ? 24 : 36),
-      new THREE.MeshBasicMaterial({ color:0x38bdf8, wireframe:true, transparent:true, opacity:0.32 })
-    ));
-    grp.add(new THREE.Mesh(
-      new THREE.TorusGeometry(2.35, 0.014, 8, mob ? 40 : 64),
-      new THREE.MeshBasicMaterial({ color:0x7dd3fc, transparent:true, opacity:0.45 })
-    ));
-    function pt(la,lo,rad){
-      var p=(90-la)*Math.PI/180, t=(lo+180)*Math.PI/180;
-      return new THREE.Vector3(-rad*Math.sin(p)*Math.cos(t), rad*Math.cos(p), rad*Math.sin(p)*Math.sin(t));
-    }
-    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27]].forEach(function(a,i){
-      var v1=pt(a[0],a[1],1.92), v2=pt(a[2],a[3],1.92);
-      var mid=v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.55);
-      var pts=new THREE.QuadraticBezierCurve3(v1,mid,v2).getPoints(mob ? 24 : 40);
-      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: i%2===0 ? 0x38bdf8 : 0xf43f5e, transparent:true, opacity:0.8 })));
-    });
-    window.addEventListener("resize", function(){
-      cam.aspect = window.innerWidth/window.innerHeight;
-      cam.updateProjectionMatrix();
-      rdr.setSize(window.innerWidth, window.innerHeight);
-    }, { passive:true });
-    (function tick(){
-      requestAnimationFrame(tick);
-      grp.rotation.y += 0.003;
-      grp.rotation.x = 0.28;
-      rdr.render(scn, cam);
-    })();
-  }
-  if (window.THREE) initGlobe();
-  else window.addEventListener("load", initGlobe);
-})();
-</script>
-<script>
-(function(){
-  function runGlobe(){
-    var cv = document.getElementById("bg3dCanvas");
-    if (!cv || !window.THREE || window.__tnGlobeActive) return;
-    window.__tnGlobeActive = true;
-    var mob = window.innerWidth < 768;
-    var rdr = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: !mob });
-    rdr.setPixelRatio(Math.min(window.devicePixelRatio || 1, mob ? 1.25 : 1.75));
-    rdr.setSize(window.innerWidth, window.innerHeight);
-
-    var scn = new THREE.Scene();
-    var cam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    cam.position.z = mob ? 6.2 : 4.8;
-
-    var grp = new THREE.Group();
-    scn.add(grp);
-
-    grp.add(new THREE.Mesh(
-      new THREE.SphereGeometry(1.85, mob ? 24 : 36, mob ? 24 : 36),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.42 })
-    ));
-
-    grp.add(new THREE.Mesh(
-      new THREE.TorusGeometry(2.25, 0.018, 8, mob ? 40 : 64),
-      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
-    ));
-
-    function toVec(lat, lon, r){
-      var p = (90 - lat) * Math.PI / 180;
-      var t = (lon + 180) * Math.PI / 180;
-      return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t));
-    }
-
-    [[17.38,78.48,13.08,80.27],[28.61,77.20,19.07,72.87],[12.97,77.59,1.35,103.81],[22.57,88.36,13.08,80.27],[37.77,-122.41,51.50,-0.12]].forEach(function(a, i){
-      var v1 = toVec(a[0], a[1], 1.87);
-      var v2 = toVec(a[2], a[3], 1.87);
-      var mid = v1.clone().add(v2).multiplyScalar(0.5).normalize().multiplyScalar(2.5);
-      var pts = new THREE.QuadraticBezierCurve3(v1, mid, v2).getPoints(mob ? 24 : 40);
-      grp.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xf43f5e, transparent: true, opacity: 0.9 })
-      ));
-    });
-
-    window.addEventListener("resize", function(){
-      cam.aspect = window.innerWidth / window.innerHeight;
-      cam.updateProjectionMatrix();
-      rdr.setSize(window.innerWidth, window.innerHeight);
-    }, { passive: true });
-
-    (function anim(){
-      requestAnimationFrame(anim);
-      grp.rotation.y += 0.0035;
-      grp.rotation.x = 0.26;
-      rdr.render(scn, cam);
-    })();
+  function runAsk() {
+    if (!askInp || !ans) return;
+    var q = askInp.value.toLowerCase().trim();
+    if (!q) return;
+    if (q.indexOf("level") !== -1 || q.indexOf("tier") !== -1 || q.indexOf("admin") !== -1) ans.textContent = kb.levels;
+    else if (q.indexOf("file") !== -1 || q.indexOf("privac") !== -1 || q.indexOf("spy") !== -1 || q.indexOf("user") !== -1) ans.textContent = kb.privacy;
+    else if (q.indexOf("audit") !== -1 || q.indexOf("48") !== -1 || q.indexOf("port") !== -1) ans.textContent = kb.audit;
+    else if (q.indexOf("pilot") !== -1 || q.indexOf("college") !== -1 || q.indexOf("startup") !== -1 || q.indexOf("start") !== -1) ans.textContent = kb.pilot;
+    else ans.textContent = "ThreatNexa offers privacy-first Windows posture checks, 48-hour baseline reviews, and Admin Levels 01–03. Tap WhatsApp on the bottom-left to chat directly.";
   }
 
-  if (window.THREE) {
-    runGlobe();
-  } else {
-    var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
-    s.onload = runGlobe;
-    document.head.appendChild(s);
-  }
-})();
-</script>
-<style>
-  #tnClean3d { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; pointer-events:none; }
-  .header, section, footer { position:relative; z-index:2; }
-  .cmd-window, .info-card, .step-box, .planner-box, .contact-card { position:relative; z-index:3; }
-  .tn-wa-fab, .tn-ai-fab { z-index:40 !important; }
-  .tn-ai-box { z-index:45 !important; }
-</style>
-<script>
-(function () {
-  if (window.__tnClean3dInit) return;
-  window.__tnClean3dInit = true;
+  if (askBtn) askBtn.addEventListener("click", runAsk);
+  if (askInp) askInp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); runAsk(); } });
+
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var cv = document.createElement("canvas");
@@ -995,14 +916,14 @@
   }
 
   var pts = [];
-  var total = isMobile ? 20 : 38;
+  var total = isMobile ? 18 : 34;
   for (var i = 0; i < total; i++) {
     pts.push({
       th: ((i * 73) % 100) / 100 * Math.PI * 2,
       ph: Math.acos(2 * (((i * 37) % 100) / 100) - 1),
       rf: 1.15 + ((i * 19) % 25) / 100,
       sp: 0.0004 + (i % 5) * 0.0001,
-      sz: i % 4 === 0 ? 2 : 1.3
+      sz: i % 4 === 0 ? 1.8 : 1.2
     });
   }
 
@@ -1022,8 +943,8 @@
         if (lon === -180) ctx.moveTo(q.x, q.y);
         else ctx.lineTo(q.x, q.y);
       }
-      ctx.strokeStyle = lats[li] === 0 ? "rgba(56, 189, 248, 0.16)" : "rgba(56, 189, 248, 0.08)";
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = lats[li] === 0 ? "rgba(56, 189, 248, 0.14)" : "rgba(56, 189, 248, 0.07)";
+      ctx.lineWidth = 0.85;
       ctx.stroke();
     }
 
@@ -1036,7 +957,7 @@
         if (la === -90) ctx.moveTo(mq.x, mq.y);
         else ctx.lineTo(mq.x, mq.y);
       }
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.08)";
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.07)";
       ctx.lineWidth = 0.8;
       ctx.stroke();
     }
@@ -1046,14 +967,14 @@
       nd.th += nd.sp;
       var nr = r * nd.rf;
       var nq = proj(nr * Math.sin(nd.ph) * Math.cos(nd.th), nr * Math.cos(nd.ph), nr * Math.sin(nd.ph) * Math.sin(nd.th), cx, cy, fov);
-      var al = Math.max(0.12, Math.min(0.5, (nq.z + r) / (2 * r)));
+      var al = Math.max(0.1, Math.min(0.45, (nq.z + r) / (2 * r)));
       ctx.fillStyle = "rgba(125, 211, 252, " + al.toFixed(2) + ")";
       ctx.beginPath();
       ctx.arc(nq.x, nq.y, nd.sz, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    rotY += 0.0022;
+    rotY += 0.002;
     requestAnimationFrame(frame);
   }
   frame();
@@ -1061,9 +982,3 @@
 </script>
 </body>
 </html>
-
-
-
-
-
-
