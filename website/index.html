@@ -25,7 +25,7 @@
     "@type": "Organization",
     "name": "ThreatNexa",
     "url": "https://threatnexa.in/",
-    "logo": "https://threatnexa.in/favicon-192x96.png",
+    "logo": "https://threatnexa.in/favicon-192x192.png",
     "description": "Privacy-first cybersecurity monitoring, vulnerability auditing, and guided threat defense for startups, schools, colleges, and growing businesses.",
     "contactPoint": {
       "@type": "ContactPoint",
@@ -167,6 +167,10 @@
             </svg>
           </a>
           <a href="#how-it-works" class="btn btn-outline btn-lg">See How It Works</a>
+        </div>
+
+        <div id="tnCodeTicker" style="margin-top:16px;padding:10px 14px;border-radius:10px;background:rgba(11,20,38,0.68);border:1px solid rgba(56,189,248,0.25);color:#7dd3fc;font-family:'JetBrains Mono',monospace;font-size:12.5px;max-width:440px;">
+          <span style="color:#38bdf8;margin-right:8px;">&gt;</span><span id="tnCodeText"></span><span id="tnCursor">_</span>
         </div>
 
         <div class="trust-strip">
@@ -611,10 +615,6 @@
     </div>
   </footer>
 
-  <div id="tnCodeTicker" style="position:fixed;left:16px;bottom:16px;z-index:20;padding:8px 12px;border-radius:10px;background:rgba(11,20,38,0.82);border:1px solid rgba(56,189,248,0.28);color:#7dd3fc;font-family:'JetBrains Mono',monospace;font-size:12px;pointer-events:none;backdrop-filter:blur(6px);">
-    <span id="tnCodeText"></span><span id="tnCursor">_</span>
-  </div>
-
   <script>
     (function () {
       const lines = [
@@ -633,16 +633,14 @@
 
       setInterval(() => {
         cursorEl.style.opacity = cursorEl.style.opacity === "0" ? "1" : "0";
-      }, 500);
+      }, 520);
 
       setInterval(() => {
         const current = lines[lineIdx];
         if (!deleting) {
           charIdx++;
           textEl.textContent = current.slice(0, charIdx);
-          if (charIdx === current.length) {
-            deleting = true;
-          }
+          if (charIdx === current.length) deleting = true;
         } else {
           charIdx--;
           textEl.textContent = current.slice(0, charIdx);
@@ -651,7 +649,7 @@
             lineIdx = (lineIdx + 1) % lines.length;
           }
         }
-      }, 85);
+      }, 90);
     })();
   </script>
 
