@@ -966,42 +966,38 @@
   #tnAiBox { z-index: 45 !important; }
 </style>
 
-<script id="tnCyberGridScript">
+<script id="tnGyroScript">
 (function () {
-  function start() {
-    if (window.__tnGridV3) return;
+  function mountGyro() {
+    if (window.__tnGyroRunning) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!document.body) return;
-    window.__tnGridV3 = true;
+    window.__tnGyroRunning = true;
 
-    ["tnClean3d", "tnCyberGridCanvas"].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) el.remove();
+    ["tnClean3d", "tnCyberGridCanvas", "tnGyroCanvas"].forEach(function (id) {
+      var old = document.getElementById(id);
+      if (old) old.remove();
     });
 
     var cv = document.createElement("canvas");
-    cv.id = "tnCyberGridCanvas";
-    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block;opacity:1;";
-    document.body.appendChild(cv);
+    cv.id = "tnGyroCanvas";
+    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block;";
+    document.body.prepend(cv);
 
-    // Ensure main content sits cleanly above canvas without covering it with solid opaque fills
-    document.querySelectorAll(".header, section, footer, .cmd-window, .info-card, .step-box, .planner-box, .contact-card").forEach(function (el) {
-      if (getComputedStyle(el).position === "static") {
-        el.style.position = "relative";
-      }
-      if (!el.style.zIndex || Number(el.style.zIndex) < 2) {
-        el.style.zIndex = "2";
-      }
+    document.querySelectorAll(".header, section, footer").forEach(function (el) {
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.style.zIndex = "2";
     });
 
     var ctx = cv.getContext("2d");
     if (!ctx) return;
 
-    var w = 0, h = 0, dpr = 1, mx = 0, scrollY = 0;
-    var mobile = window.innerWidth < 768;
+    var w = 0, h = 0, dpr = 1, px = 0, py = 0;
+    var isMobile = window.innerWidth < 768;
 
     function resize() {
-      mobile = window.innerWidth < 768;
-      dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+      isMobile = window.innerWidth < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       w = window.innerWidth;
       h = window.innerHeight;
       cv.width = Math.floor(w * dpr);
@@ -1011,113 +1007,101 @@
     resize();
 
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("scroll", function () { scrollY = window.scrollY * 0.2; }, { passive: true });
     window.addEventListener("pointermove", function (e) {
-      mx = (e.clientX / Math.max(w, 1) - 0.5) * 110;
+      px = (e.clientX / Math.max(w, 1) - 0.5) * 28;
+      py = (e.clientY / Math.max(h, 1) - 0.5) * 20;
     }, { passive: true });
 
-    var count = mobile ? 18 : 34;
-    var pillars = [];
-    for (var i = 0; i < count; i++) {
-      pillars.push({
-        u: ((i * 197 + 73) % 1000) / 1000 - 0.5,
-        v: ((i * 313 + 19) % 1000) / 1000,
-        height: 45 + (i % 5) * 26,
-        phase: i * 0.7,
-        speed: 0.0018 + (i % 4) * 0.0006
-      });
+    var rings = [
+      { radius: 1.0, tiltX: 0.55, tiltY: 0.2, spin: 0.006, color: "56, 189, 248", width: 1.8, nodes: 6 },
+      { radius: 0.76, tiltX: -0.65, tiltY: 0.45, spin: -0.009, color: "125, 211, 252", width: 1.4, nodes: 4 },
+      { radius: 0.52, tiltX: 0.35, tiltY: -0.5, spin: 0.012, color: "14, 165, 233", width: 1.2, nodes: 3 }
+    ];
+
+    function projectRingPoint(x, y, z, rx, ry, cx, cy, fov) {
+      var cosY = Math.cos(ry), sinY = Math.sin(ry);
+      var x1 = x * cosY - z * sinY;
+      var z1 = z * cosY + x * sinY;
+      var cosX = Math.cos(rx), sinX = Math.sin(rx);
+      var y2 = y * cosX - z1 * sinX;
+      var z2 = z1 * cosX + y * sinX;
+      var sc = fov / (fov + z2 + 450);
+      return { x: cx + x1 * sc, y: cy + y2 * sc, z: z2 };
     }
 
-    var t = 0;
-    function draw() {
+    var angle = 0;
+    function frame() {
       ctx.clearRect(0, 0, w, h);
-      t += 0.016;
+      angle += 1;
 
-      var horizon = mobile ? h * 0.55 : h * 0.52;
-      var bottom = h + 30;
-      var cx = w * 0.5 + mx * 0.3;
-      var spread = w * (mobile ? 1.45 : 1.3);
+      var cx = isMobile ? w * 0.5 + px * 0.3 : w * 0.73 + px * 0.5;
+      var cy = isMobile ? h * 0.42 + py * 0.3 : h * 0.48 + py * 0.5;
+      var baseR = isMobile ? Math.min(w, h) * 0.30 : Math.min(w, h) * 0.26;
+      var fov = 680;
 
-      // Horizon atmospheric glow
-      var skyGlow = ctx.createLinearGradient(0, horizon - 70, 0, horizon + 120);
-      skyGlow.addColorStop(0, "rgba(56, 189, 248, 0)");
-      skyGlow.addColorStop(0.5, "rgba(56, 189, 248, 0.14)");
-      skyGlow.addColorStop(1, "rgba(14, 165, 233, 0)");
-      ctx.fillStyle = skyGlow;
-      ctx.fillRect(0, horizon - 70, w, 190);
+      // Soft glowing core behind the gyroscopic rings
+      var coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.15);
+      coreGlow.addColorStop(0, "rgba(56, 189, 248, 0.20)");
+      coreGlow.addColorStop(0.45, "rgba(14, 165, 233, 0.07)");
+      coreGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = coreGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR * 1.15, 0, Math.PI * 2);
+      ctx.fill();
 
-      // Radial depth lines
-      var lanes = mobile ? 10 : 16;
-      for (var c = -lanes; c <= lanes; c++) {
-        var frac = c / lanes;
-        var bx = cx + frac * spread + mx * 0.45;
+      // Center core pulse node
+      var pulseR = 5 + Math.sin(angle * 0.04) * 1.5;
+      ctx.fillStyle = "rgba(186, 230, 253, 0.65)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (var rIdx = 0; rIdx < rings.length; rIdx++) {
+        var rg = rings[rIdx];
+        var rad = baseR * rg.radius;
+        var rx = rg.tiltX + Math.sin(angle * 0.008 + rIdx) * 0.15;
+        var ry = rg.tiltY + angle * rg.spin;
+
         ctx.beginPath();
-        ctx.moveTo(cx, horizon);
-        ctx.lineTo(bx, bottom);
-        ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(125, 211, 252, 0.34)" : "rgba(56, 189, 248, 0.18)";
-        ctx.lineWidth = Math.abs(c) <= 1 ? 1.3 : 1;
-        ctx.stroke();
-      }
-
-      // Moving depth grid bars
-      var rings = mobile ? 10 : 14;
-      var shift = (t * 0.35 + scrollY * 0.005) % 1;
-      for (var r = 0; r < rings; r++) {
-        var p = (r + shift) / rings;
-        var depth = Math.pow(p, 1.7);
-        var y = horizon + depth * (bottom - horizon);
-        var halfW = depth * spread;
-        var alpha = Math.min(0.42, 0.08 + depth * 0.36);
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW + mx * 0.45 * depth, y);
-        ctx.lineTo(cx + halfW + mx * 0.45 * depth, y);
-        ctx.strokeStyle = "rgba(125, 211, 252, " + alpha.toFixed(3) + ")";
-        ctx.lineWidth = 0.9 + depth * 0.9;
-        ctx.stroke();
-      }
-
-      // Floating 3D telemetry columns & nodes
-      for (var j = 0; j < pillars.length; j++) {
-        var item = pillars[j];
-        var zPos = (item.v + t * item.speed * 45) % 1;
-        var scale = 0.32 + Math.pow(zPos, 1.4) * 0.95;
-        var px = cx + item.u * w * 1.2 * scale + mx * 0.4 * scale;
-        var py = horizon + Math.pow(zPos, 1.7) * (bottom - horizon) * 0.9;
-        var bob = Math.sin(t * 1.8 + item.phase) * 10 * scale;
-        var topY = py - (item.height + Math.sin(t * 2.4 + item.phase) * 12) * scale + bob;
-        var strength = Math.max(0.2, Math.min(0.85, zPos * 0.9));
-
-        var colGrad = ctx.createLinearGradient(px, py, px, topY);
-        colGrad.addColorStop(0, "rgba(56, 189, 248, 0.05)");
-        colGrad.addColorStop(1, "rgba(125, 211, 252, " + strength.toFixed(2) + ")");
-        ctx.strokeStyle = colGrad;
-        ctx.lineWidth = Math.max(1.4, 2.8 * scale);
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, topY);
+        for (var deg = 0; deg <= 360; deg += 5) {
+          var th = (deg * Math.PI) / 180;
+          var pt = projectRingPoint(Math.cos(th) * rad, Math.sin(th) * rad, 0, rx, ry, cx, cy, fov);
+          if (deg === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(" + rg.color + ", 0.34)";
+        ctx.lineWidth = rg.width;
         ctx.stroke();
 
-        ctx.fillStyle = "rgba(224, 242, 254, " + Math.min(0.95, strength + 0.15).toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(px, topY, Math.max(2, 3.6 * scale), 0, Math.PI * 2);
-        ctx.fill();
+        // Defense checkpoints along each ring
+        for (var n = 0; n < rg.nodes; n++) {
+          var nTh = ((n / rg.nodes) * Math.PI * 2) + angle * rg.spin * 1.4;
+          var nPt = projectRingPoint(Math.cos(nTh) * rad, Math.sin(nTh) * rad, 0, rx, ry, cx, cy, fov);
+          var depthAlpha = Math.max(0.25, Math.min(0.85, (nPt.z + rad) / (2 * rad)));
+          ctx.fillStyle = "rgba(224, 242, 254, " + depthAlpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(nPt.x, nPt.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
-      requestAnimationFrame(draw);
+      requestAnimationFrame(frame);
     }
-    draw();
+    frame();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
+    document.addEventListener("DOMContentLoaded", mountGyro, { once: true });
   } else {
-    start();
+    mountGyro();
   }
-  window.addEventListener("load", start, { once: true });
+  window.addEventListener("load", mountGyro, { once: true });
 })();
 </script>
 </body>
 </html>
+
 
 
 
