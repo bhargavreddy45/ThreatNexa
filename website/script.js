@@ -1,4 +1,4 @@
-// 1. Dark & White Theme Switcher
+﻿// 1. Dark & White Theme Switcher
 const htmlRoot = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
 const themeLabel = document.getElementById("themeLabel");
@@ -495,6 +495,10 @@ if (meetingForm && formMsg) {
   `;
   document.head.appendChild(style);
 
+  if (window.__tnAiMounted) { return; }
+window.__tnAiMounted = true;
+document.querySelectorAll("#tnAiBtn").forEach(function (el, idx) { if (idx > 0) el.remove(); });
+document.querySelectorAll("#tnAiBox").forEach(function (el, idx) { if (idx > 0) el.remove(); });
   const btn = document.createElement("button");
   btn.id = "tnAiBtn";
   btn.type = "button";
@@ -550,3 +554,4 @@ if (meetingForm && formMsg) {
     ask(val);
   });
 })();
+
