@@ -290,3 +290,144 @@ if (meetingForm && formMsg) {
     }
   });
 }
+
+// 9. Ask ThreatNexa AI Assistant Widget
+(() => {
+  if (window.__tnAiMounted) return;
+  window.__tnAiMounted = true;
+
+  const ANSWERS = {
+    levels: "ThreatNexa offers privacy-first Windows monitoring, 48-hour baseline reviews, and direct triage guidance tailored to startups, colleges, and small businesses.",
+    privacy: "No. ThreatNexa checks system posture and security signals without reading personal files, snooping on user profiles, or disrupting work.",
+    contact: "Use the consultation form on this page or email contact@threatnexa.in to schedule a walkthrough."
+  };
+
+  function replyFor(text) {
+    const q = text.toLowerCase();
+    if (q.includes("file") || q.includes("privac") || q.includes("spy")) return ANSWERS.privacy;
+    if (q.includes("contact") || q.includes("email") || q.includes("call") || q.includes("meet")) return ANSWERS.contact;
+    return ANSWERS.levels;
+  }
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #tnAiBtn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: #0284c7;
+      color: #ffffff;
+      font: 600 13.5px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.35);
+    }
+    #tnAiBox {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 72px;
+      z-index: 45;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      font: 13.5px/1.45 "Plus Jakarta Sans", system-ui, sans-serif;
+    }
+    #tnAiBox.open { display: flex; flex-direction: column; }
+    #tnAiHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: #1e293b;
+      font-weight: 600;
+    }
+    #tnAiClose {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #tnAiLog {
+      height: 200px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      white-space: pre-line;
+    }
+    #tnAiForm {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    #tnAiInput {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: inherit;
+      font-size: 13px;
+    }
+    #tnAiSend {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const btn = document.createElement("button");
+  btn.id = "tnAiBtn";
+  btn.type = "button";
+  btn.textContent = "Ask ThreatNexa";
+
+  const box = document.createElement("div");
+  box.id = "tnAiBox";
+  box.innerHTML = `
+    <div id="tnAiHead">
+      <span>ThreatNexa AI Assistant</span>
+      <button id="tnAiClose" type="button" aria-label="Close chat">x</button>
+    </div>
+    <div id="tnAiLog">Assistant: Ask about privacy, endpoint monitoring, or how to book a walkthrough.</div>
+    <form id="tnAiForm">
+      <input id="tnAiInput" type="text" placeholder="Type your question..." autocomplete="off" />
+      <button id="tnAiSend" type="submit">Send</button>
+    </form>
+  `;
+
+  document.body.appendChild(btn);
+  document.body.appendChild(box);
+
+  const log = box.querySelector("#tnAiLog");
+  const input = box.querySelector("#tnAiInput");
+  const closeBtn = box.querySelector("#tnAiClose");
+  const form = box.querySelector("#tnAiForm");
+
+  btn.addEventListener("click", () => {
+    box.classList.toggle("open");
+    if (box.classList.contains("open") && input) input.focus();
+  });
+  closeBtn.addEventListener("click", () => box.classList.remove("open"));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = "";
+    log.textContent += `\n\nYou: ${val}\nAssistant: ${replyFor(val)}`;
+    log.scrollTop = log.scrollHeight;
+  });
+})();
