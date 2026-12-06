@@ -968,20 +968,25 @@
     opacity: 1 !important;
     visibility: visible !important;
   }
-  .header, section, footer, .cmd-window, .info-card, .step-box, .planner-box, .contact-card {
+  .header, section, footer, main, .hero {
     position: relative;
     z-index: 2;
+    background-color: transparent !important;
+  }
+  .cmd-window, .info-card, .step-box, .planner-box, .contact-card {
+    position: relative;
+    z-index: 3;
   }
   .tn-wa-fab, #tnAiBtn { z-index: 40 !important; }
   #tnAiBox { z-index: 45 !important; }
 </style>
 <script id="tnCyberGridScript">
 (function () {
-  function mountCyberGrid() {
-    if (window.__tnCyberGridLive) return;
+  function mountFullPageGrid() {
+    if (window.__tnFullGridActive) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!document.body) return;
-    window.__tnCyberGridLive = true;
+    window.__tnFullGridActive = true;
 
     document.querySelectorAll("canvas").forEach(function (c) {
       c.remove();
@@ -1017,18 +1022,18 @@
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("scroll", syncScroll, { passive: true });
     window.addEventListener("pointermove", function (e) {
-      px = (e.clientX / Math.max(w, 1) - 0.5) * 95;
+      px = (e.clientX / Math.max(w, 1) - 0.5) * 110;
     }, { passive: true });
 
-    var count = isMobile ? 18 : 34;
+    var count = isMobile ? 22 : 42;
     var nodes = [];
     for (var i = 0; i < count; i++) {
       nodes.push({
         u: ((i * 197 + 73) % 1000) / 1000 - 0.5,
         v: ((i * 313 + 19) % 1000) / 1000,
-        barH: 40 + (i % 5) * 24,
+        barH: 42 + (i % 5) * 26,
         phase: i * 0.68,
-        speed: 0.0022 + (i % 4) * 0.0006
+        speed: 0.0024 + (i % 4) * 0.0006
       });
     }
 
@@ -1037,38 +1042,38 @@
       ctx.clearRect(0, 0, w, h);
       tick += 0.016;
 
-      var horizon = isMobile ? h * 0.52 : h * 0.48;
-      var bottom = h + 30;
+      var horizon = isMobile ? h * 0.44 : h * 0.38;
+      var bottom = h + 40;
       var vanishX = w * 0.5 + px * 0.35;
-      var spread = w * (isMobile ? 1.45 : 1.35);
+      var spread = w * (isMobile ? 1.65 : 1.55);
 
-      var glow = ctx.createLinearGradient(0, horizon - 70, 0, horizon + 130);
-      glow.addColorStop(0, "rgba(56, 189, 248, 0)");
-      glow.addColorStop(0.5, "rgba(56, 189, 248, 0.16)");
-      glow.addColorStop(1, "rgba(14, 165, 233, 0)");
+      var glow = ctx.createLinearGradient(0, horizon - 80, 0, bottom);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.04)");
+      glow.addColorStop(0.35, "rgba(56, 189, 248, 0.16)");
+      glow.addColorStop(1, "rgba(14, 165, 233, 0.03)");
       ctx.fillStyle = glow;
-      ctx.fillRect(0, horizon - 70, w, 200);
+      ctx.fillRect(0, 0, w, h);
 
-      var cols = isMobile ? 10 : 16;
+      var cols = isMobile ? 12 : 20;
       for (var c = -cols; c <= cols; c++) {
         var frac = c / cols;
         var bx = vanishX + frac * spread + px * 0.4;
         ctx.beginPath();
         ctx.moveTo(vanishX, horizon);
         ctx.lineTo(bx, bottom);
-        ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(125, 211, 252, 0.34)" : "rgba(56, 189, 248, 0.17)";
-        ctx.lineWidth = Math.abs(c) <= 1 ? 1.25 : 0.9;
+        ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(125, 211, 252, 0.36)" : "rgba(56, 189, 248, 0.19)";
+        ctx.lineWidth = Math.abs(c) <= 1 ? 1.3 : 0.95;
         ctx.stroke();
       }
 
-      var rows = isMobile ? 10 : 14;
+      var rows = isMobile ? 12 : 16;
       var flow = (tick * 0.36 + scrollRatio * 2.5) % 1;
       for (var r = 0; r < rows; r++) {
         var p = (r + flow) / rows;
-        var depth = Math.pow(p, 1.7);
+        var depth = Math.pow(p, 1.65);
         var y = horizon + depth * (bottom - horizon);
         var halfW = depth * spread;
-        var alpha = Math.min(0.4, 0.08 + depth * 0.34);
+        var alpha = Math.min(0.42, 0.09 + depth * 0.35);
         ctx.beginPath();
         ctx.moveTo(vanishX - halfW + px * 0.4 * depth, y);
         ctx.lineTo(vanishX + halfW + px * 0.4 * depth, y);
@@ -1080,18 +1085,18 @@
       for (var j = 0; j < nodes.length; j++) {
         var nd = nodes[j];
         var zPos = (nd.v + tick * nd.speed * 42 + scrollRatio * 0.45) % 1;
-        var scale = 0.32 + Math.pow(zPos, 1.4) * 0.92;
-        var nx = vanishX + nd.u * w * 1.2 * scale + px * 0.35 * scale;
-        var ny = horizon + Math.pow(zPos, 1.7) * (bottom - horizon) * 0.88;
-        var bob = Math.sin(tick * 1.7 + nd.phase) * 9 * scale;
-        var topY = ny - (nd.barH + Math.sin(tick * 2.2 + nd.phase) * 10) * scale + bob;
-        var alphaNode = Math.max(0.2, Math.min(0.85, zPos * 0.88));
+        var scale = 0.32 + Math.pow(zPos, 1.38) * 0.95;
+        var nx = vanishX + nd.u * w * 1.35 * scale + px * 0.35 * scale;
+        var ny = horizon + Math.pow(zPos, 1.65) * (bottom - horizon) * 0.92;
+        var bob = Math.sin(tick * 1.7 + nd.phase) * 10 * scale;
+        var topY = ny - (nd.barH + Math.sin(tick * 2.2 + nd.phase) * 11) * scale + bob;
+        var alphaNode = Math.max(0.22, Math.min(0.88, zPos * 0.9));
 
         var stemGrad = ctx.createLinearGradient(nx, ny, nx, topY);
-        stemGrad.addColorStop(0, "rgba(56, 189, 248, 0.05)");
+        stemGrad.addColorStop(0, "rgba(56, 189, 248, 0.06)");
         stemGrad.addColorStop(1, "rgba(125, 211, 252, " + alphaNode.toFixed(2) + ")");
         ctx.strokeStyle = stemGrad;
-        ctx.lineWidth = Math.max(1.4, 2.6 * scale);
+        ctx.lineWidth = Math.max(1.4, 2.7 * scale);
         ctx.beginPath();
         ctx.moveTo(nx, ny);
         ctx.lineTo(nx, topY);
@@ -1099,7 +1104,7 @@
 
         ctx.fillStyle = "rgba(224, 242, 254, " + Math.min(0.95, alphaNode + 0.15).toFixed(2) + ")";
         ctx.beginPath();
-        ctx.arc(nx, topY, Math.max(2, 3.4 * scale), 0, Math.PI * 2);
+        ctx.arc(nx, topY, Math.max(2, 3.5 * scale), 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -1109,15 +1114,16 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountCyberGrid, { once: true });
+    document.addEventListener("DOMContentLoaded", mountFullPageGrid, { once: true });
   } else {
-    mountCyberGrid();
+    mountFullPageGrid();
   }
-  window.addEventListener("load", mountCyberGrid, { once: true });
+  window.addEventListener("load", mountFullPageGrid, { once: true });
 })();
 </script>
 </body>
 </html>
+
 
 
 
