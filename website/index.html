@@ -968,32 +968,50 @@
 
 <script id="tnGyroScript">
 (function () {
-  function mountGyro() {
-    if (window.__tnGyroRunning) return;
+  function mountGyroOnly() {
+    if (window.__tnGyroOnlyRunning) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!document.body) return;
-    window.__tnGyroRunning = true;
+    window.__tnGyroOnlyRunning = true;
 
-    ["tnClean3d", "tnCyberGridCanvas", "tnGyroCanvas"].forEach(function (id) {
+    // Remove or hide any prior connected-dot / mesh canvas so only the 3D gyroscopic core remains
+    ["tnClean3d", "tnCyberGridCanvas", "tnGyroCanvas", "networkCanvas"].forEach(function (id) {
       var old = document.getElementById(id);
-      if (old) old.remove();
+      if (old && id !== "tnGyroCanvas") {
+        old.style.display = "none";
+        old.style.opacity = "0";
+      }
+      if (old && id === "tnGyroCanvas") old.remove();
+    });
+
+    document.querySelectorAll("canvas").forEach(function (c) {
+      if (c.id !== "tnGyroCanvas") {
+        c.style.display = "none";
+        c.style.opacity = "0";
+        c.style.visibility = "hidden";
+      }
     });
 
     var cv = document.createElement("canvas");
     cv.id = "tnGyroCanvas";
-    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block;";
-    document.body.prepend(cv);
+    cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block;opacity:1;visibility:visible;";
+    document.body.appendChild(cv);
 
-    document.querySelectorAll(".header, section, footer").forEach(function (el) {
+    document.querySelectorAll(".header, section, footer, .cmd-window, .info-card, .step-box, .planner-box, .contact-card").forEach(function (el) {
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
-      el.style.zIndex = "2";
+      if (!el.style.zIndex || Number(el.style.zIndex) < 2) el.style.zIndex = "2";
     });
 
     var ctx = cv.getContext("2d");
     if (!ctx) return;
 
-    var w = 0, h = 0, dpr = 1, px = 0, py = 0;
+    var w = 0, h = 0, dpr = 1, px = 0, py = 0, scrollProgress = 0;
     var isMobile = window.innerWidth < 768;
+
+    function updateScroll() {
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    }
 
     function resize() {
       isMobile = window.innerWidth < 768;
@@ -1003,19 +1021,21 @@
       cv.width = Math.floor(w * dpr);
       cv.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      updateScroll();
     }
     resize();
 
     window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("pointermove", function (e) {
-      px = (e.clientX / Math.max(w, 1) - 0.5) * 28;
-      py = (e.clientY / Math.max(h, 1) - 0.5) * 20;
+      px = (e.clientX / Math.max(w, 1) - 0.5) * 32;
+      py = (e.clientY / Math.max(h, 1) - 0.5) * 24;
     }, { passive: true });
 
     var rings = [
-      { radius: 1.0, tiltX: 0.55, tiltY: 0.2, spin: 0.006, color: "56, 189, 248", width: 1.8, nodes: 6 },
-      { radius: 0.76, tiltX: -0.65, tiltY: 0.45, spin: -0.009, color: "125, 211, 252", width: 1.4, nodes: 4 },
-      { radius: 0.52, tiltX: 0.35, tiltY: -0.5, spin: 0.012, color: "14, 165, 233", width: 1.2, nodes: 3 }
+      { radius: 1.0, tiltX: 0.55, tiltY: 0.2, spin: 0.0065, color: "56, 189, 248", width: 1.9, nodes: 6 },
+      { radius: 0.76, tiltX: -0.65, tiltY: 0.45, spin: -0.0095, color: "125, 211, 252", width: 1.5, nodes: 4 },
+      { radius: 0.52, tiltX: 0.35, tiltY: -0.5, spin: 0.0125, color: "14, 165, 233", width: 1.3, nodes: 3 }
     ];
 
     function projectRingPoint(x, y, z, rx, ry, cx, cy, fov) {
@@ -1034,24 +1054,25 @@
       ctx.clearRect(0, 0, w, h);
       angle += 1;
 
-      var cx = isMobile ? w * 0.5 + px * 0.3 : w * 0.73 + px * 0.5;
-      var cy = isMobile ? h * 0.42 + py * 0.3 : h * 0.48 + py * 0.5;
-      var baseR = isMobile ? Math.min(w, h) * 0.30 : Math.min(w, h) * 0.26;
+      // Smoothly shift center horizontally/vertically as you scroll down the page
+      var targetXRatio = isMobile ? 0.5 : (0.74 - scrollProgress * 0.48);
+      var targetYRatio = isMobile ? 0.45 : (0.48 + Math.sin(scrollProgress * Math.PI) * 0.06);
+      var cx = w * targetXRatio + px * 0.45;
+      var cy = h * targetYRatio + py * 0.45;
+      var baseR = isMobile ? Math.min(w, h) * 0.31 : Math.min(w, h) * 0.27;
       var fov = 680;
 
-      // Soft glowing core behind the gyroscopic rings
-      var coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.15);
-      coreGlow.addColorStop(0, "rgba(56, 189, 248, 0.20)");
-      coreGlow.addColorStop(0.45, "rgba(14, 165, 233, 0.07)");
+      var coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseR * 1.2);
+      coreGlow.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+      coreGlow.addColorStop(0.45, "rgba(14, 165, 233, 0.08)");
       coreGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
       ctx.fillStyle = coreGlow;
       ctx.beginPath();
-      ctx.arc(cx, cy, baseR * 1.15, 0, Math.PI * 2);
+      ctx.arc(cx, cy, baseR * 1.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Center core pulse node
-      var pulseR = 5 + Math.sin(angle * 0.04) * 1.5;
-      ctx.fillStyle = "rgba(186, 230, 253, 0.65)";
+      var pulseR = 5.5 + Math.sin(angle * 0.04) * 1.6;
+      ctx.fillStyle = "rgba(186, 230, 253, 0.72)";
       ctx.beginPath();
       ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
       ctx.fill();
@@ -1059,8 +1080,8 @@
       for (var rIdx = 0; rIdx < rings.length; rIdx++) {
         var rg = rings[rIdx];
         var rad = baseR * rg.radius;
-        var rx = rg.tiltX + Math.sin(angle * 0.008 + rIdx) * 0.15;
-        var ry = rg.tiltY + angle * rg.spin;
+        var rx = rg.tiltX + Math.sin(angle * 0.008 + rIdx) * 0.16 + scrollProgress * 0.4;
+        var ry = rg.tiltY + angle * rg.spin + scrollProgress * 1.2;
 
         ctx.beginPath();
         for (var deg = 0; deg <= 360; deg += 5) {
@@ -1070,18 +1091,17 @@
           else ctx.lineTo(pt.x, pt.y);
         }
         ctx.closePath();
-        ctx.strokeStyle = "rgba(" + rg.color + ", 0.34)";
+        ctx.strokeStyle = "rgba(" + rg.color + ", 0.36)";
         ctx.lineWidth = rg.width;
         ctx.stroke();
 
-        // Defense checkpoints along each ring
         for (var n = 0; n < rg.nodes; n++) {
           var nTh = ((n / rg.nodes) * Math.PI * 2) + angle * rg.spin * 1.4;
           var nPt = projectRingPoint(Math.cos(nTh) * rad, Math.sin(nTh) * rad, 0, rx, ry, cx, cy, fov);
-          var depthAlpha = Math.max(0.25, Math.min(0.85, (nPt.z + rad) / (2 * rad)));
+          var depthAlpha = Math.max(0.28, Math.min(0.88, (nPt.z + rad) / (2 * rad)));
           ctx.fillStyle = "rgba(224, 242, 254, " + depthAlpha.toFixed(2) + ")";
           ctx.beginPath();
-          ctx.arc(nPt.x, nPt.y, 2.5, 0, Math.PI * 2);
+          ctx.arc(nPt.x, nPt.y, 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1092,15 +1112,16 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountGyro, { once: true });
+    document.addEventListener("DOMContentLoaded", mountGyroOnly, { once: true });
   } else {
-    mountGyro();
+    mountGyroOnly();
   }
-  window.addEventListener("load", mountGyro, { once: true });
+  window.addEventListener("load", mountGyroOnly, { once: true });
 })();
 </script>
 </body>
 </html>
+
 
 
 
