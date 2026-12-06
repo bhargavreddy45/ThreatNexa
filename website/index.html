@@ -965,140 +965,153 @@
   .tn-wa-fab, #tnAiBtn { z-index: 40 !important; }
   #tnAiBox { z-index: 45 !important; }
 </style>
+
 <script id="tnCyberGridScript">
 (function () {
-  if (window.__tnCyberGridInit) return;
-  window.__tnCyberGridInit = true;
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function mountGrid() {
+if (window.__tnGridRunning) return;
+if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+if (!document.body) return;
+window.__tnGridRunning = true;
 
-  var old1 = document.getElementById("tnClean3d");
-  if (old1) old1.remove();
-  var old2 = document.getElementById("tnCyberGridCanvas");
-  if (old2) old2.remove();
+var old = document.getElementById("tnCyberGridCanvas");
+if (old) old.remove();
 
-  var cv = document.createElement("canvas");
-  cv.id = "tnCyberGridCanvas";
-  document.body.prepend(cv);
-  var ctx = cv.getContext("2d");
-  if (!ctx) return;
+var cv = document.createElement("canvas");
+cv.id = "tnCyberGridCanvas";
+cv.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:block;";
+document.body.insertBefore(cv, document.body.firstChild);
 
-  var w = 0, h = 0, dpr = 1, scrollShift = 0, pointerOffset = 0;
-  var isMobile = window.innerWidth < 768;
+document.querySelectorAll(".header, section, footer").forEach(function (el) {
+  el.style.position = el.style.position || "relative";
+  el.style.zIndex = "2";
+});
+document.querySelectorAll(".cmd-window, .info-card, .step-box, .planner-box, .contact-card").forEach(function (el) {
+  el.style.position = "relative";
+  el.style.zIndex = "3";
+});
 
-  function resize() {
-    isMobile = window.innerWidth < 768;
-    dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    cv.width = Math.floor(w * dpr);
-    cv.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+var ctx = cv.getContext("2d");
+if (!ctx) return;
+
+var w = 0, h = 0, dpr = 1, scrollShift = 0, pointerOffset = 0;
+var isMobile = window.innerWidth < 768;
+
+function resize() {
+  isMobile = window.innerWidth < 768;
+  dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+  w = window.innerWidth;
+  h = window.innerHeight;
+  cv.width = Math.floor(w * dpr);
+  cv.height = Math.floor(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+window.addEventListener("resize", resize, { passive: true });
+window.addEventListener("scroll", function () { scrollShift = window.scrollY * 0.25; }, { passive: true });
+window.addEventListener("pointermove", function (e) {
+  pointerOffset = (e.clientX / Math.max(w, 1) - 0.5) * 90;
+}, { passive: true });
+
+var nodes = [];
+var nodeCount = isMobile ? 16 : 30;
+for (var i = 0; i < nodeCount; i++) {
+  nodes.push({
+    gx: ((i * 197) % 1000) / 1000 - 0.5,
+    gz: ((i * 313) % 1000) / 1000,
+    barH: 28 + (i % 5) * 20,
+    phase: i * 0.65,
+    speed: 0.009 + (i % 4) * 0.003
+  });
+}
+
+var tick = 0;
+function frame() {
+  ctx.clearRect(0, 0, w, h);
+  tick += 0.016;
+
+  var horizonY = isMobile ? h * 0.54 : h * 0.50;
+  var bottomY = h + 40;
+  var vanishX = w * 0.5 + pointerOffset * 0.35;
+  var spreadBottom = w * (isMobile ? 1.35 : 1.25);
+
+  var grad = ctx.createLinearGradient(0, horizonY - 40, 0, bottomY);
+  grad.addColorStop(0, "rgba(56, 189, 248, 0.11)");
+  grad.addColorStop(0.5, "rgba(14, 165, 233, 0.04)");
+  grad.addColorStop(1, "rgba(2, 6, 23, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, horizonY - 40, w, bottomY - horizonY + 40);
+
+  var cols = isMobile ? 9 : 15;
+  for (var c = -cols; c <= cols; c++) {
+    var ratio = c / cols;
+    var xBottom = vanishX + ratio * spreadBottom + pointerOffset * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(vanishX, horizonY);
+    ctx.lineTo(xBottom, bottomY);
+    ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(56, 189, 248, 0.22)" : "rgba(56, 189, 248, 0.10)";
+    ctx.lineWidth = Math.abs(c) <= 1 ? 1.15 : 0.85;
+    ctx.stroke();
   }
-  resize();
-  window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("scroll", function () {
-    scrollShift = window.scrollY * 0.25;
-  }, { passive: true });
-  window.addEventListener("pointermove", function (e) {
-    pointerOffset = (e.clientX / Math.max(w, 1) - 0.5) * 90;
-  }, { passive: true });
 
-  var nodeCount = isMobile ? 14 : 26;
-  var nodes = [];
-  for (var i = 0; i < nodeCount; i++) {
-    nodes.push({
-      gx: ((i * 197) % 1000) / 1000 - 0.5,
-      gz: ((i * 313) % 1000) / 1000,
-      barH: 26 + (i % 5) * 18,
-      phase: i * 0.65,
-      speed: 0.008 + (i % 4) * 0.003
-    });
+  var rows = isMobile ? 9 : 13;
+  var flow = ((tick * 0.34 + scrollShift * 0.004) % 1);
+  for (var r = 0; r < rows; r++) {
+    var t = (r + flow) / rows;
+    var persp = Math.pow(t, 1.75);
+    var y = horizonY + persp * (bottomY - horizonY);
+    var halfSpan = persp * spreadBottom;
+    var alpha = Math.min(0.26, persp * 0.28);
+    ctx.beginPath();
+    ctx.moveTo(vanishX - halfSpan + pointerOffset * 0.4 * persp, y);
+    ctx.lineTo(vanishX + halfSpan + pointerOffset * 0.4 * persp, y);
+    ctx.strokeStyle = "rgba(125, 211, 252, " + alpha.toFixed(3) + ")";
+    ctx.lineWidth = 0.85 + persp * 0.75;
+    ctx.stroke();
   }
 
-  var tick = 0;
-  function frame() {
-    ctx.clearRect(0, 0, w, h);
-    tick += 0.016;
+  for (var j = 0; j < nodes.length; j++) {
+    var nd = nodes[j];
+    var zDepth = ((nd.gz + tick * nd.speed * 0.25) % 1);
+    var scale = 0.28 + Math.pow(zDepth, 1.45) * 0.88;
+    var baseX = vanishX + nd.gx * w * 1.15 * scale + pointerOffset * 0.35 * scale;
+    var baseY = horizonY + Math.pow(zDepth, 1.75) * (bottomY - horizonY) * 0.88;
+    var floatY = Math.sin(tick * 1.6 + nd.phase) * 8 * scale;
+    var pillarTop = baseY - (nd.barH + Math.sin(tick * 2.1 + nd.phase) * 9) * scale + floatY;
+    var nAlpha = Math.max(0.12, Math.min(0.65, zDepth * 0.7));
 
-    var horizonY = isMobile ? h * 0.56 : h * 0.52;
-    var bottomY = h + 40;
-    var vanishX = w * 0.5 + pointerOffset * 0.35;
+    var stemGrad = ctx.createLinearGradient(baseX, baseY, baseX, pillarTop);
+    stemGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+    stemGrad.addColorStop(1, "rgba(125, 211, 252, " + nAlpha.toFixed(2) + ")");
+    ctx.strokeStyle = stemGrad;
+    ctx.lineWidth = Math.max(1.1, 2.4 * scale);
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.lineTo(baseX, pillarTop);
+    ctx.stroke();
 
-    // Subtle horizon glow
-    var grad = ctx.createLinearGradient(0, horizonY - 50, 0, bottomY);
-    grad.addColorStop(0, "rgba(56, 189, 248, 0.08)");
-    grad.addColorStop(0.45, "rgba(14, 165, 233, 0.03)");
-    grad.addColorStop(1, "rgba(2, 6, 23, 0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, horizonY - 50, w, bottomY - horizonY + 50);
-
-    // Perspective longitudinal grid lines
-    var cols = isMobile ? 9 : 15;
-    var spreadBottom = w * (isMobile ? 1.35 : 1.25);
-    for (var c = -cols; c <= cols; c++) {
-      var ratio = c / cols;
-      var xBottom = vanishX + ratio * spreadBottom + pointerOffset * 0.4;
-      ctx.beginPath();
-      ctx.moveTo(vanishX, horizonY);
-      ctx.lineTo(xBottom, bottomY);
-      ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(56, 189, 248, 0.16)" : "rgba(56, 189, 248, 0.075)";
-      ctx.lineWidth = Math.abs(c) <= 1 ? 1.1 : 0.8;
-      ctx.stroke();
-    }
-
-    // Animated depth rows moving smoothly toward viewer
-    var rows = isMobile ? 9 : 13;
-    var flow = ((tick * 0.32 + scrollShift * 0.004) % 1);
-    for (var r = 0; r < rows; r++) {
-      var t = (r + flow) / rows;
-      var persp = Math.pow(t, 1.75);
-      var y = horizonY + persp * (bottomY - horizonY);
-      var halfSpan = persp * spreadBottom;
-      var alpha = Math.min(0.22, persp * 0.24);
-      ctx.beginPath();
-      ctx.moveTo(vanishX - halfSpan + pointerOffset * 0.4 * persp, y);
-      ctx.lineTo(vanishX + halfSpan + pointerOffset * 0.4 * persp, y);
-      ctx.strokeStyle = "rgba(125, 211, 252, " + alpha.toFixed(3) + ")";
-      ctx.lineWidth = 0.8 + persp * 0.7;
-      ctx.stroke();
-    }
-
-    // Floating 3D telemetry pillars & nodes above the grid
-    for (var i = 0; i < nodes.length; i++) {
-      var nd = nodes[i];
-      var zDepth = ((nd.gz + tick * nd.speed * 0.25) % 1);
-      var scale = 0.28 + Math.pow(zDepth, 1.45) * 0.85;
-      var baseX = vanishX + nd.gx * w * 1.15 * scale + pointerOffset * 0.35 * scale;
-      var baseY = horizonY + Math.pow(zDepth, 1.75) * (bottomY - horizonY) * 0.88;
-      var floatY = Math.sin(tick * 1.6 + nd.phase) * 7 * scale;
-      var pillarTop = baseY - (nd.barH + Math.sin(tick * 2.1 + nd.phase) * 8) * scale + floatY;
-      var nAlpha = Math.max(0.08, Math.min(0.55, zDepth * 0.62));
-
-      // Vertical telemetry stem
-      var stemGrad = ctx.createLinearGradient(baseX, baseY, baseX, pillarTop);
-      stemGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
-      stemGrad.addColorStop(1, "rgba(125, 211, 252, " + nAlpha.toFixed(2) + ")");
-      ctx.strokeStyle = stemGrad;
-      ctx.lineWidth = Math.max(1, 2.2 * scale);
-      ctx.beginPath();
-      ctx.moveTo(baseX, baseY);
-      ctx.lineTo(baseX, pillarTop);
-      ctx.stroke();
-
-      // Telemetry node head
-      ctx.fillStyle = "rgba(186, 230, 253, " + Math.min(0.75, nAlpha + 0.15).toFixed(2) + ")";
-      ctx.beginPath();
-      ctx.arc(baseX, pillarTop, Math.max(1.5, 2.8 * scale), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    requestAnimationFrame(frame);
+    ctx.fillStyle = "rgba(186, 230, 253, " + Math.min(0.85, nAlpha + 0.15).toFixed(2) + ")";
+    ctx.beginPath();
+    ctx.arc(baseX, pillarTop, Math.max(1.6, 3 * scale), 0, Math.PI * 2);
+    ctx.fill();
   }
-  frame();
+
+  requestAnimationFrame(frame);
+}
+frame();
+}
+
+if (document.readyState === "loading") {
+document.addEventListener("DOMContentLoaded", mountGrid, { once: true });
+} else {
+mountGrid();
+}
+window.addEventListener("load", mountGrid, { once: true });
 })();
 </script>
 </body>
 </html>
+
 
 
 
