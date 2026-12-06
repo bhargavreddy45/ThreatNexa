@@ -1131,51 +1131,30 @@
 })();
 </script>
 <style id="tnHeroOnlyCanvasStyle">
-.hero {
-position: relative !important;
-overflow: hidden !important;
-}
-.hero #bg3dCanvas {
-position: absolute !important;
-inset: 0 !important;
-width: 100% !important;
-height: 100% !important;
-z-index: 0 !important;
-pointer-events: none !important;
-}
-body.tn-hide-hero-canvas #bg3dCanvas {
-display: none !important;
-opacity: 0 !important;
-visibility: hidden !important;
-}
+.hero { position: relative !important; overflow: hidden !important; }
+.hero #bg3dCanvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 0 !important; pointer-events: none !important; }
+body.tn-past-hero #bg3dCanvas { display: none !important; }
 </style>
 <script id="tnHeroOnlyCanvasScript">
 (function () {
-var canvas = document.getElementById("bg3dCanvas");
-var hero = document.querySelector("section.hero") || document.querySelector(".hero");
-if (!canvas || !hero) return;
-
-if (canvas.parentElement !== hero) {
-hero.insertBefore(canvas, hero.firstChild);
+var c = document.getElementById("bg3dCanvas");
+var h = document.querySelector("section.hero") || document.querySelector(".hero");
+if (!c || !h) return;
+if (c.parentElement !== h) h.insertBefore(c, h.firstChild);
+function check() {
+var r = h.getBoundingClientRect();
+var visible = r.bottom > 40 && r.top < window.innerHeight;
+document.body.classList.toggle("tn-past-hero", !visible);
+c.style.display = visible ? "block" : "none";
 }
-
-function syncCanvasToOverview() {
-var rect = hero.getBoundingClientRect();
-var inOverview = rect.bottom > 60 && rect.top < window.innerHeight;
-document.body.classList.toggle("tn-hide-hero-canvas", !inOverview);
-canvas.style.setProperty("display", inOverview ? "block" : "none", "important");
-canvas.style.setProperty("visibility", inOverview ? "visible" : "hidden", "important");
-canvas.style.setProperty("opacity", inOverview ? "1" : "0", "important");
-}
-
-syncCanvasToOverview();
-window.addEventListener("scroll", syncCanvasToOverview, { passive: true });
-window.addEventListener("resize", syncCanvasToOverview, { passive: true });
-setInterval(syncCanvasToOverview, 250);
+check();
+window.addEventListener("scroll", check, { passive: true });
+window.addEventListener("resize", check, { passive: true });
 })();
 </script>
 </body>
 </html>
+
 
 
 
