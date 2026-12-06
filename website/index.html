@@ -74,6 +74,28 @@
       line-height: 1.55;
       opacity: 0.88;
     }
+    @keyframes tnCardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    #services .info-card,
+    #services .diff-card {
+      animation: tnCardFloat 4.5s ease-in-out infinite;
+    }
+    #services .info-card:nth-child(2),
+    #services .diff-card:nth-child(2) {
+      animation-delay: 0.7s;
+    }
+    #services .info-card:nth-child(3),
+    #services .diff-card:nth-child(3) {
+      animation-delay: 1.4s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #services .info-card,
+      #services .diff-card {
+        animation: none;
+      }
+    }
     @media (max-width: 768px) {
       .btn, button, a.btn {
         min-height: 46px;
