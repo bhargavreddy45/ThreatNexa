@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThreatNexa | Proactive Cybersecurity &amp; Real-Time Threat Defense</title>
-  <meta name="description" content="ThreatNexa protects startups, colleges, and businesses with 24/7 live threat detection, vulnerability audits, and guided incident response." />
-  <meta name="keywords" content="ThreatNexa, cybersecurity monitoring, threat detection, vulnerability audit, endpoint security, SOC monitoring" />
+  <meta name="theme-color" content="#071020" />
+  <title>ThreatNexa | Privacy-First Cybersecurity &amp; Endpoint Defense</title>
+  <meta name="description" content="ThreatNexa protects startups, colleges, and small businesses with privacy-first endpoint monitoring, clear security audits, and direct response—without invasive spying." />
+  <meta name="keywords" content="ThreatNexa, privacy-first cybersecurity, endpoint monitoring, vulnerability audit, startup security, college lab security, threatnexa.in" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://threatnexa.com/" />
+  <link rel="canonical" href="https://threatnexa.in/" />
 
-  <!-- Open Graph / Social & Google Preview -->
+  <!-- Open Graph / Social & Mobile Search Preview -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ThreatNexa | Proactive Cybersecurity &amp; Real-Time Threat Defense" />
-  <meta property="og:description" content="24/7 live alert monitoring, system weakness audits, and guided attack defense for startups, colleges, and growing organizations." />
-  <meta property="og:url" content="https://threatnexa.com/" />
+  <meta property="og:title" content="ThreatNexa | Privacy-First Cybersecurity &amp; Endpoint Defense" />
+  <meta property="og:description" content="Lightweight Windows security monitoring, plain-English weakness audits, and direct founder-led response for startups, colleges, and small teams." />
+  <meta property="og:url" content="https://threatnexa.in/" />
   <meta property="og:site_name" content="ThreatNexa" />
+  <meta property="og:image" content="https://threatnexa.in/favicon-192x192.png" />
 
-  <!-- Inline SVG Shield Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230b1220'%3E%3Cpath d='M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z' stroke='%2338BDF8' stroke-width='2.2'/%3E%3Cpath d='M8.5 12.2L11 14.7L15.8 9.8' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-
-  <!-- Google Structured Data (Organization Schema) -->
+  <!-- Google Structured Data (Organization & Service Schema) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "ThreatNexa",
-    "url": "https://threatnexa.com/",
-    "description": "Proactive cybersecurity monitoring, vulnerability auditing, and real-time threat protection for startups, schools, colleges, and businesses.",
+    "url": "https://threatnexa.in/",
+    "logo": "https://threatnexa.in/favicon-192x192.png",
+    "description": "Privacy-first cybersecurity monitoring, vulnerability auditing, and guided threat defense for startups, schools, colleges, and growing businesses.",
     "contactPoint": {
       "@type": "ContactPoint",
-      "contactType": "sales",
-      "email": "contact@threatnexa.com"
+      "contactType": "customer support",
+      "email": "contact@threatnexa.in"
     }
   }
   </script>
@@ -39,22 +39,76 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" sizes="96x96" href="https://threatnexa.in/favicon-96x96.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="https://threatnexa.in/favicon-192x192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="https://threatnexa.in/apple-touch-icon.png">
-  <link rel="shortcut icon" href="https://threatnexa.in/favicon.ico">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="96x96" href="https://threatnexa.in/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="https://threatnexa.in/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="https://threatnexa.in/apple-touch-icon.png" />
+  <link rel="shortcut icon" href="https://threatnexa.in/favicon.ico" />
+
+  <style>
+    #bg3dCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .header, section, footer {
+      position: relative;
+      z-index: 1;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .diff-card {
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(11, 20, 38, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    .diff-card strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .diff-card span {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      opacity: 0.88;
+    }
+    @media (max-width: 768px) {
+      .btn, button, a.btn {
+        min-height: 46px;
+      }
+      .hero-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #bg3dCanvas {
+        opacity: 0.52;
+      }
+    }
+  </style>
 </head>
 <body>
+
+  <!-- 3D Three.js Cyber-Defense Background -->
+  <canvas id="bg3dCanvas" aria-hidden="true"></canvas>
 
   <!-- Clean Sticky Glass Header with Dark / White Theme Switch -->
   <header class="header">
     <div class="container nav-wrap">
       <a href="#" class="brand">
         <div class="brand-logo">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z" stroke="#38BDF8" stroke-width="2.2" fill="rgba(56,189,248,0.16)"/>
-            <path d="M8.5 12.2L11 14.7L15.8 9.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <img src="https://threatnexa.in/favicon-96x96.png" alt="ThreatNexa TN Shield" width="24" height="24" style="border-radius:6px;display:block;" />
         </div>
         <span class="brand-text">Threat<strong>Nexa</strong></span>
       </a>
@@ -108,7 +162,7 @@
       <div class="hero-left animate-fade-up">
         <div class="eyebrow-badge">
           <span class="pulse-ring small"></span>
-          <span>24/7 REAL-TIME THREAT DETECTION &amp; VULNERABILITY DEFENSE</span>
+          <span>PRIVACY-FIRST ENDPOINT DEFENSE &amp; LIVE ALERT MONITORING</span>
         </div>
 
         <h1>
@@ -117,7 +171,7 @@
         </h1>
 
         <p class="hero-desc">
-          ThreatNexa deploys a lightweight security shield across your company or campus computersâ€”delivering instant threat alerts, continuous weakness audits, and clear step-by-step guidance before attackers can disrupt your operations.
+          ThreatNexa helps startups, colleges, and small businesses stay ahead of threats with lightweight Windows endpoint visibility, plain-English security audits, and direct response—without reading user files, accessing personal profiles, or disrupting people's work.
         </p>
 
         <div class="hero-buttons">
@@ -133,18 +187,18 @@
 
         <div class="trust-strip">
           <div class="ts-item">
-            <span class="ts-num">Under 15m</span>
-            <span class="ts-label">Alert Triage &amp; Response</span>
+            <span class="ts-num">Privacy-First</span>
+            <span class="ts-label">Zero File or Profile Spying</span>
           </div>
           <div class="ts-divider"></div>
           <div class="ts-item">
-            <span class="ts-num">24 / 7</span>
-            <span class="ts-label">Continuous Live Monitoring</span>
+            <span class="ts-num">Fast Triage</span>
+            <span class="ts-label">Clear Actionable Guidance</span>
           </div>
           <div class="ts-divider"></div>
           <div class="ts-item">
-            <span class="ts-num">Zero-Lag</span>
-            <span class="ts-label">Lightweight System Agent</span>
+            <span class="ts-num">Lightweight</span>
+            <span class="ts-label">Built for Lean Teams &amp; Labs</span>
           </div>
         </div>
       </div>
@@ -205,7 +259,7 @@
               </svg>
               <div class="chart-foot">
                 <span>Real-time traffic inspection active</span>
-                <span class="green-txt">â— Protected</span>
+                <span class="green-txt">&#9679; Protected</span>
               </div>
             </div>
           </div>
@@ -271,25 +325,24 @@
     </div>
   </section>
 
-  <!-- Core Capabilities Section -->
+  <!-- Core Capabilities & What Makes ThreatNexa Different -->
   <section id="services" class="section bg-alt border-top">
     <div class="container">
       <div class="section-title reveal">
-        <span class="kicker">WHAT WE DO</span>
-        <h2>Complete protection for your computers, servers, and data</h2>
-        <p>You donâ€™t need an expensive internal security department. ThreatNexa watches your network around the clock, explains every risk in plain English, and helps you resolve issues fast.</p>
+        <span class="kicker">WHAT WE DO &amp; WHY WE'RE DIFFERENT</span>
+        <h2>Practical defense built for real teams—without heavy bloat or spying</h2>
+        <p>Big security tools overwhelm small teams with noise and invasive controls. ThreatNexa focuses on clear visibility, privacy-respecting endpoint checks, and direct guidance you can act on fast.</p>
       </div>
 
       <div class="cards-3">
         <div class="info-card reveal">
           <div class="icon-box">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
           </div>
-          <h3>24/7 Live Alert Monitoring</h3>
-          <p>We continuously watch your devices for suspicious logins, harmful downloads, or unusual network spikesâ€”alerting you the second an attack begins.</p>
+          <h3>Privacy-First Endpoint Visibility</h3>
+          <p>Monitor suspicious processes, security posture, and system alerts on Windows machines without reading personal files, snooping on user profiles, or locking users out.</p>
         </div>
 
         <div class="info-card reveal">
@@ -299,18 +352,34 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <h3>Weakness &amp; Vulnerability Audits</h3>
-          <p>We scan your systems to uncover weak security settings, outdated software, and exposed network ports before attackers can exploit them.</p>
+          <h3>48-Hour Plain-English Baseline Audit</h3>
+          <p>Spot exposed ports, risky configurations, and outdated software quickly—delivered as a clear, prioritized action checklist instead of confusing jargon.</p>
         </div>
 
         <div class="info-card reveal">
           <div class="icon-box">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
           </div>
-          <h3>Attack Analysis &amp; Guided Fixes</h3>
-          <p>When a threat appears, we identify the exact attack method, pinpoint which machine is affected, and provide clear steps to stop it immediately.</p>
+          <h3>Direct Triage &amp; Guided Containment</h3>
+          <p>Skip slow ticket queues. Get straight, practical guidance on what triggered an alert, which device is affected, and how to contain it cleanly.</p>
+        </div>
+      </div>
+
+      <div class="diff-grid reveal">
+        <div class="diff-card">
+          <strong>No Invasive User Monitoring</strong>
+          <span>Designed around system health and threat signals—not reading files, messages, or removing user accounts.</span>
+        </div>
+        <div class="diff-card">
+          <strong>Right-Sized for Startups &amp; Labs</strong>
+          <span>Lightweight setup tailored for lean teams and campus labs that do not need bloated enterprise suites.</span>
+        </div>
+        <div class="diff-card">
+          <strong>Direct, Human Walkthroughs</strong>
+          <span>Speak directly with the team building and running your defense to tailor checks to your environment.</span>
         </div>
       </div>
     </div>
@@ -321,27 +390,27 @@
     <div class="container">
       <div class="section-title reveal">
         <span class="kicker">HOW IT WORKS</span>
-        <h2>From your first call to full protection in three simple steps</h2>
-        <p>We work alongside your team to set up seamless protection without disrupting daily work.</p>
+        <h2>From your first call to clear visibility in three simple steps</h2>
+        <p>We keep onboarding straightforward so your team stays focused on building and learning.</p>
       </div>
 
       <div class="steps-row">
         <div class="step-box reveal">
           <div class="step-number">01</div>
           <h3>1-on-1 Consultation Call</h3>
-          <p>Contact us through our website. We meet with you to understand your systems, current concerns, and exact security priorities.</p>
+          <p>Share your setup and concerns. We map out your endpoints, lab systems, and top security priorities together.</p>
         </div>
 
         <div class="step-box reveal">
           <div class="step-number">02</div>
           <h3>Tailored Security Configuration</h3>
-          <p>We configure the exact monitoring rules and specialist oversight your organization needs for complete peace of mind.</p>
+          <p>We align monitoring checks and alert rules with your exact environment and privacy boundaries.</p>
         </div>
 
         <div class="step-box reveal">
           <div class="step-number">03</div>
-          <h3>Lightweight Agent Deployment</h3>
-          <p>We deploy our silent ThreatNexa monitor on your systems and immediately begin tracking alerts, weaknesses, and network health.</p>
+          <h3>Lightweight Agent &amp; Baseline Check</h3>
+          <p>Deploy our lightweight monitor on target machines to start tracking alerts, configuration gaps, and system health.</p>
         </div>
       </div>
     </div>
@@ -358,20 +427,20 @@
       <div class="cards-3">
         <div class="info-card reveal">
           <span class="card-label">STARTUPS &amp; COMPANIES</span>
-          <h3>Focus on Building While We Watch Security</h3>
-          <p>Protect your company laptops, customer data, and cloud servers without hiring a large in-house security department.</p>
+          <h3>Protect Early Momentum Without Enterprise Overhead</h3>
+          <p>Keep founder and team laptops safe from credential theft, exposed services, and common misconfigurations as you scale.</p>
         </div>
 
         <div class="info-card reveal">
           <span class="card-label">COLLEGES &amp; SCHOOLS</span>
-          <h3>Secure Computer Labs &amp; Campus Networks</h3>
-          <p>Keep student lab computers, administrative records, and campus servers safe from malware and unauthorized access.</p>
+          <h3>Keep Lab Machines &amp; Campus Systems Clean</h3>
+          <p>Maintain reliable, secure workstations across computer labs and departments with clear visibility into issues.</p>
         </div>
 
         <div class="info-card reveal">
           <span class="card-label">GROWING BUSINESSES</span>
-          <h3>Strengthen Your Existing IT Team</h3>
-          <p>Equip your team with real-time threat intelligence, automated vulnerability checks, and dedicated ThreatNexa analyst support.</p>
+          <h3>Support Lean IT Teams With Extra Eyes</h3>
+          <p>Give small IT teams fast weakness checks and structured alert context so small issues do not turn into outages.</p>
         </div>
       </div>
     </div>
@@ -382,50 +451,50 @@
     <div class="container">
       <div class="section-title reveal">
         <span class="kicker">CUSTOM COVERAGE</span>
-        <h2>Select the security features you want to discuss</h2>
-        <p>Check the capabilities your organization needs below, and we will prepare a tailored walkthrough for our meeting.</p>
+        <h2>Select the security capabilities you want to explore</h2>
+        <p>Choose the areas relevant to your setup and bring them into your consultation call.</p>
       </div>
 
       <div class="planner-box reveal">
         <div class="planner-options" id="serviceOptions">
           <label class="opt-row">
-            <input type="checkbox" value="24/7 Live Alert Monitoring & Attack Detection" checked />
+            <input type="checkbox" value="Privacy-First Windows Endpoint Monitoring" checked />
             <div>
-              <strong>24/7 Live Alert Monitoring &amp; Attack Detection</strong>
-              <span>Instant alerts whenever suspicious logins, malware, or unusual traffic appear.</span>
+              <strong>Privacy-First Windows Endpoint Monitoring</strong>
+              <span>Track suspicious processes and system alerts without accessing user files or profiles.</span>
             </div>
           </label>
 
           <label class="opt-row">
-            <input type="checkbox" value="System Weakness & Vulnerability Audits" checked />
+            <input type="checkbox" value="48-Hour Security Baseline & Weakness Audit" checked />
             <div>
-              <strong>System Weakness &amp; Vulnerability Audits</strong>
-              <span>Continuous checks to spot open ports, outdated software, and weak configurations.</span>
+              <strong>48-Hour Security Baseline &amp; Weakness Audit</strong>
+              <span>Identify open ports, weak settings, and outdated software with clear fix priorities.</span>
             </div>
           </label>
 
           <label class="opt-row">
-            <input type="checkbox" value="Dedicated ThreatNexa Specialist Monitoring" checked />
+            <input type="checkbox" value="Direct Alert Triage & Guided Containment" checked />
             <div>
-              <strong>Dedicated ThreatNexa Specialist Monitoring</strong>
-              <span>Have ThreatNexa experts actively watch your alerts and guide incident response.</span>
+              <strong>Direct Alert Triage &amp; Guided Containment</strong>
+              <span>Get plain-English explanations and step-by-step containment help when alerts occur.</span>
             </div>
           </label>
 
           <label class="opt-row">
-            <input type="checkbox" value="Executive & Team Security Dashboards" />
+            <input type="checkbox" value="Lab & Team Posture Summary Views" />
             <div>
-              <strong>Executive &amp; Team Security Dashboards</strong>
-              <span>Organized reporting views tailored for leadership, IT managers, and staff.</span>
+              <strong>Lab &amp; Team Posture Summary Views</strong>
+              <span>Clear status summaries for founders, department leads, and technical staff.</span>
             </div>
           </label>
         </div>
 
         <div class="planner-summary">
           <span class="ps-tag">YOUR SELECTED COVERAGE</span>
-          <h3>Ready for Your Briefing</h3>
+          <h3>Ready for Your Walkthrough</h3>
           <ul id="chosenList"></ul>
-          <p class="ps-note">We will review your exact environment during our 1-on-1 meeting and tailor everything to your requirements.</p>
+          <p class="ps-note">We will tailor the walkthrough to your exact systems and questions during our meeting.</p>
           <a href="#contact" class="btn btn-primary btn-full" id="sendScopeBtn">Continue With Selected Features</a>
         </div>
       </div>
@@ -437,23 +506,23 @@
     <div class="container contact-grid">
       <div class="contact-left reveal">
         <span class="kicker">GET IN TOUCH</span>
-        <h2>Schedule a meeting with ThreatNexa.</h2>
-        <p>Tell us about your organization, startup, school, or college. We will arrange a direct conversation and show you a live demonstration of how ThreatNexa protects your systems.</p>
+        <h2>Schedule a conversation with ThreatNexa.</h2>
+        <p>Tell us about your startup, college, or business. We will walk you through how ThreatNexa monitors endpoints and spots weaknesses cleanly.</p>
 
         <div class="contact-points">
           <div>
             <strong>Direct 1-on-1 Consultation</strong>
-            <span>Discuss your exact infrastructure and security priorities with our team.</span>
+            <span>Discuss your systems, priorities, and security questions openly.</span>
           </div>
           <div>
-            <strong>Live Product Walkthrough</strong>
-            <span>See real-time alert detection and weakness scanning in action.</span>
+            <strong>Practical Live Walkthrough</strong>
+            <span>See how alert signals and baseline checks work in practice.</span>
           </div>
         </div>
       </div>
 
       <form class="contact-card reveal" id="meetingForm">
-        <input type="hidden" name="access_key" value="e248d2ff-f9c2-44d5-bd78-dab9283fb55c">
+        <input type="hidden" name="access_key" value="e248d2ff-f9c2-44d5-bd78-dab9283fb55c" />
         <input type="hidden" name="subject" value="New ThreatNexa Consultation Request" />
         <input type="checkbox" name="botcheck" style="display:none;" />
 
@@ -478,9 +547,9 @@
           <div class="field">
             <label for="deviceCount">Approximate Systems</label>
             <select name="systems" id="deviceCount">
-              <option value="1-20 Systems">1 â€“ 20 Systems</option>
-              <option value="21-75 Systems">21 â€“ 75 Systems</option>
-              <option value="76-250 Systems">76 â€“ 250 Systems</option>
+              <option value="1-20 Systems">1 &#8211; 20 Systems</option>
+              <option value="21-75 Systems">21 &#8211; 75 Systems</option>
+              <option value="76-250 Systems">76 &#8211; 250 Systems</option>
               <option value="250+ Systems">250+ Systems</option>
             </select>
           </div>
@@ -503,14 +572,11 @@
       <div>
         <div class="brand brand-footer">
           <div class="brand-logo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L3 6V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V6L12 2Z" stroke="#38BDF8" stroke-width="2.2"/>
-              <path d="M8.5 12.2L11 14.7L15.8 9.8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <img src="https://threatnexa.in/favicon-96x96.png" alt="ThreatNexa TN Shield" width="22" height="22" style="border-radius:5px;display:block;" />
           </div>
           <span class="brand-text">Threat<strong>Nexa</strong></span>
         </div>
-        <p class="footer-desc">Proactive cybersecurity monitoring, vulnerability auditing, and real-time threat protection for startups, schools, colleges, and businesses.</p>
+        <p class="footer-desc">Privacy-first endpoint monitoring, weakness auditing, and guided threat defense for startups, colleges, and businesses.</p>
       </div>
 
       <div class="footer-col">
@@ -523,12 +589,112 @@
 
       <div class="footer-col">
         <h4>Contact</h4>
-        <span>contact@threatnexa.com</span>
-        <span>Fast Consultation Response</span>
+        <span>contact@threatnexa.in</span>
+        <span>Direct Consultation &amp; Walkthroughs</span>
         <span class="copy">&copy; 2026 ThreatNexa. All rights reserved.</span>
       </div>
     </div>
   </footer>
+
+  <!-- Lightweight 3D Three.js Background Scene (Mobile-Optimized) -->
+  <script src="https://unpkg.com/three@0.169.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById("bg3dCanvas");
+      if (!canvas || !window.THREE) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const isMobile = window.innerWidth < 768;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = isMobile ? 8.2 : 6.8;
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      // 3D Wireframe Defense Core
+      const coreGeo = new THREE.IcosahedronGeometry(2.1, isMobile ? 1 : 2);
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: isMobile ? 0.16 : 0.22
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      group.add(coreMesh);
+
+      // Orbital Ring
+      const ringGeo = new THREE.TorusGeometry(2.9, 0.015, 8, isMobile ? 48 : 80);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x0ea5e9,
+        transparent: true,
+        opacity: 0.28
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.rotation.x = Math.PI * 0.35;
+      group.add(ringMesh);
+
+      // Floating 3D Threat-Shield Nodes
+      const nodeCount = isMobile ? 90 : 220;
+      const positions = new Float32Array(nodeCount * 3);
+      for (let i = 0; i < nodeCount; i++) {
+        const radius = 3.2 + Math.random() * 3.6;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+        positions[i * 3 + 2] = radius * Math.cos(phi);
+      }
+      const ptsGeo = new THREE.BufferGeometry();
+      ptsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const ptsMat = new THREE.PointsMaterial({
+        color: 0x7dd3fc,
+        size: isMobile ? 0.055 : 0.045,
+        transparent: true,
+        opacity: 0.55
+      });
+      const points = new THREE.Points(ptsGeo, ptsMat);
+      group.add(points);
+
+      let targetX = 0;
+      let targetY = 0;
+
+      window.addEventListener("pointermove", (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 0.6;
+      }, { passive: true });
+
+      window.addEventListener("scroll", () => {
+        const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+        const progress = window.scrollY / maxScroll;
+        group.position.y = -progress * 1.1;
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }, { passive: true });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        coreMesh.rotation.y += 0.0022;
+        coreMesh.rotation.x += 0.001;
+        ringMesh.rotation.z -= 0.0018;
+        points.rotation.y -= 0.0012;
+
+        group.rotation.y += (targetX - group.rotation.y) * 0.04;
+        group.rotation.x += (-targetY - group.rotation.x) * 0.04;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+  </script>
 
   <script src="script.js"></script>
 </body>
