@@ -128,7 +128,7 @@
       <nav class="nav-links" id="navLinks">
         <a href="#services">What We Do</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#industries">Who We Protect</a>
+        <a href="#industries">Who We Protect</a>`n        <a href="#admin-levels">Admin Levels</a>
         <a href="#features">Custom Coverage</a>
       </nav>
 
@@ -626,7 +626,7 @@
         <h4>Navigation</h4>
         <a href="#services">What We Do</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#industries">Who We Protect</a>
+        <a href="#industries">Who We Protect</a>`n        <a href="#admin-levels">Admin Levels</a>
         <a href="#features">Custom Coverage</a>
       </div>
 
@@ -744,12 +744,20 @@
 <button class="tn-ai-fab" id="tnAiBtn" type="button">ThreatNexa AI</button>
 
 <div class="tn-ai-box" id="tnAiBox">
-  <strong>ThreatNexa AI Assistant</strong>
-  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Grounded on ThreatNexa service &amp; privacy scope</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <strong>ThreatNexa AI Assistant</strong>
+    <button type="button" onclick="document.getElementById('tnAiBox').classList.remove('open')" style="background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;">&times;</button>
+  </div>
+  <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Trained on ThreatNexa Services, Privacy &amp; Admin Levels</div>
+  <button class="tn-ai-q" data-q="levels">Compare Admin Levels 01, 02 &amp; 03</button>
   <button class="tn-ai-q" data-q="privacy">Do you read user files or remove users?</button>
-  <button class="tn-ai-q" data-q="audit">What does the baseline check cover?</button>
-  <button class="tn-ai-q" data-q="consult">How do we start a walkthrough?</button>
-  <div class="tn-ai-a" id="tnAiAns">Pick a question above for a quick answer.</div>
+  <button class="tn-ai-q" data-q="audit">What happens in the 48-hour baseline check?</button>
+  <button class="tn-ai-q" data-q="pilot">How do startups or colleges start a pilot?</button>
+  <div style="display:flex;gap:6px;margin-top:8px;">
+    <input id="tnAiInput" type="text" placeholder="Ask about privacy, labs, levels..." style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.3);background:#0f172a;color:#f1f5f9;font-size:12px;" />
+    <button id="tnAiAskBtn" type="button" style="padding:0 12px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Ask</button>
+  </div>
+  <div class="tn-ai-a" id="tnAiAns">Tap a topic above or ask any question about ThreatNexa.</div>
 </div>
 
 <script>
@@ -945,6 +953,7 @@
 </script>
 </body>
 </html>
+
 
 
 
