@@ -949,41 +949,40 @@
   frame();
 })();
 </script>
-<style id="tn3dCoreStyle">
-  .tn-wa-fab {
-    width: 48px !important;
-    height: 48px !important;
-    padding: 0 !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-  }
-  #tnClean3d {
+
+<style id="tnCyberGridStyle">
+  #tnCyberGridCanvas {
     position: fixed;
     inset: 0;
     width: 100vw;
     height: 100vh;
     z-index: 0;
     pointer-events: none;
+    display: block;
   }
   .header, section, footer { position: relative; z-index: 2; }
   .cmd-window, .info-card, .step-box, .planner-box, .contact-card { position: relative; z-index: 3; }
-  .tn-wa-fab { position: fixed; bottom: 16px; left: 16px; z-index: 40; width: 48px; height: 48px; border-radius: 50%; border: none; background: #16a34a; color: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
-  .tn-ai-box { z-index: 45 !important; }
+  .tn-wa-fab, #tnAiBtn { z-index: 40 !important; }
+  #tnAiBox { z-index: 45 !important; }
 </style>
-<script id="tn3dCoreScript">
+<script id="tnCyberGridScript">
 (function () {
+  if (window.__tnCyberGridInit) return;
+  window.__tnCyberGridInit = true;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var oldCv = document.getElementById("tnClean3d");
-  if (oldCv) oldCv.remove();
+
+  var old1 = document.getElementById("tnClean3d");
+  if (old1) old1.remove();
+  var old2 = document.getElementById("tnCyberGridCanvas");
+  if (old2) old2.remove();
 
   var cv = document.createElement("canvas");
-  cv.id = "tnClean3d";
-  document.body.appendChild(cv);
+  cv.id = "tnCyberGridCanvas";
+  document.body.prepend(cv);
   var ctx = cv.getContext("2d");
   if (!ctx) return;
 
-  var w = 0, h = 0, dpr = 1;
-  var rotY = 0, rotX = 0.32, targetRotY = 0, targetRotX = 0.32;
+  var w = 0, h = 0, dpr = 1, scrollShift = 0, pointerOffset = 0;
   var isMobile = window.innerWidth < 768;
 
   function resize() {
@@ -997,134 +996,110 @@
   }
   resize();
   window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("scroll", function () {
+    scrollShift = window.scrollY * 0.25;
+  }, { passive: true });
   window.addEventListener("pointermove", function (e) {
-    targetRotY = (e.clientX / Math.max(w, 1) - 0.5) * 0.65;
-    targetRotX = 0.32 + (0.5 - e.clientY / Math.max(h, 1)) * 0.4;
+    pointerOffset = (e.clientX / Math.max(w, 1) - 0.5) * 90;
   }, { passive: true });
 
-  // Golden-ratio icosahedron vertices for a crisp 3D cyber-defense core
-  var phi = (1 + Math.sqrt(5)) / 2;
-  var rawVerts = [
-    [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-    [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-    [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
-  ].map(function (v) {
-    var len = Math.hypot(v[0], v[1], v[2]) || 1;
-    return [v[0] / len, v[1] / len, v[2] / len];
-  });
-
-  var edges = [
-    [0,11],[0,5],[0,1],[0,7],[0,10],[1,5],[5,11],[11,10],[10,7],[7,1],
-    [3,9],[3,4],[3,2],[3,6],[3,8],[4,9],[2,4],[6,2],[8,6],[9,8],
-    [5,9],[4,11],[2,10],[6,7],[8,1],[9,1],[11,2],[10,6],[7,8],[4,5]
-  ];
-
-  // Depth-sorted 3D nodes on outer shell
-  var shellNodes = [];
-  var nodeCount = isMobile ? 28 : 56;
+  var nodeCount = isMobile ? 14 : 26;
+  var nodes = [];
   for (var i = 0; i < nodeCount; i++) {
-    var u = ((i * 73) % 100) / 100;
-    var v = ((i * 41) % 100) / 100;
-    var th = u * Math.PI * 2;
-    var ph = Math.acos(2 * v - 1);
-    shellNodes.push({
-      x: Math.sin(ph) * Math.cos(th),
-      y: Math.cos(ph),
-      z: Math.sin(ph) * Math.sin(th),
-      rScale: 1.24 + ((i * 17) % 18) / 100
+    nodes.push({
+      gx: ((i * 197) % 1000) / 1000 - 0.5,
+      gz: ((i * 313) % 1000) / 1000,
+      barH: 26 + (i % 5) * 18,
+      phase: i * 0.65,
+      speed: 0.008 + (i % 4) * 0.003
     });
   }
 
-  function xform(x, y, z, r, cx, cy, fov) {
-    var sx = x * r, sy = y * r, sz = z * r;
-    var cyaw = Math.cos(rotY), syaw = Math.sin(rotY);
-    var x1 = sx * cyaw - sz * syaw;
-    var z1 = sz * cyaw + sx * syaw;
-    var cpit = Math.cos(rotX), spit = Math.sin(rotX);
-    var y2 = sy * cpit - z1 * spit;
-    var z2 = z1 * cpit + sy * spit;
-    var sc = fov / (fov + z2 + 450);
-    return { x: cx + x1 * sc, y: cy + y2 * sc, z: z2 };
-  }
-
-  function render() {
+  var tick = 0;
+  function frame() {
     ctx.clearRect(0, 0, w, h);
-    var cx = isMobile ? w * 0.5 : w * 0.72;
-    var cy = isMobile ? h * 0.42 : h * 0.48;
-    var r = isMobile ? Math.min(w, h) * 0.33 : Math.min(w, h) * 0.29;
-    var fov = 660;
+    tick += 0.016;
 
-    // Soft cyan aura
-    var aura = ctx.createRadialGradient(cx, cy, r * 0.08, cx, cy, r * 1.55);
-    aura.addColorStop(0, "rgba(56, 189, 248, 0.12)");
-    aura.addColorStop(0.6, "rgba(14, 165, 233, 0.04)");
-    aura.addColorStop(1, "rgba(56, 189, 248, 0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 1.55, 0, Math.PI * 2);
-    ctx.fill();
+    var horizonY = isMobile ? h * 0.56 : h * 0.52;
+    var bottomY = h + 40;
+    var vanishX = w * 0.5 + pointerOffset * 0.35;
 
-    // Two tilted 3D gyroscopic rings
-    for (var ring = 0; ring < 2; ring++) {
+    // Subtle horizon glow
+    var grad = ctx.createLinearGradient(0, horizonY - 50, 0, bottomY);
+    grad.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+    grad.addColorStop(0.45, "rgba(14, 165, 233, 0.03)");
+    grad.addColorStop(1, "rgba(2, 6, 23, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, horizonY - 50, w, bottomY - horizonY + 50);
+
+    // Perspective longitudinal grid lines
+    var cols = isMobile ? 9 : 15;
+    var spreadBottom = w * (isMobile ? 1.35 : 1.25);
+    for (var c = -cols; c <= cols; c++) {
+      var ratio = c / cols;
+      var xBottom = vanishX + ratio * spreadBottom + pointerOffset * 0.4;
       ctx.beginPath();
-      var tilt = ring === 0 ? 0.45 : -0.55;
-      var radRing = r * (ring === 0 ? 1.28 : 1.14);
-      for (var a = 0; a <= 360; a += 6) {
-        var rad = a * Math.PI / 180;
-        var rx = Math.cos(rad) * radRing;
-        var ry = Math.sin(rad) * radRing * Math.sin(tilt);
-        var rz = Math.sin(rad) * radRing * Math.cos(tilt);
-        var pt = xform(rx / r, ry / r, rz / r, r, cx, cy, fov);
-        if (a === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      }
-      ctx.strokeStyle = ring === 0 ? "rgba(56, 189, 248, 0.20)" : "rgba(125, 211, 252, 0.12)";
-      ctx.lineWidth = 1;
+      ctx.moveTo(vanishX, horizonY);
+      ctx.lineTo(xBottom, bottomY);
+      ctx.strokeStyle = Math.abs(c) <= 1 ? "rgba(56, 189, 248, 0.16)" : "rgba(56, 189, 248, 0.075)";
+      ctx.lineWidth = Math.abs(c) <= 1 ? 1.1 : 0.8;
       ctx.stroke();
     }
 
-    // 3D icosahedral wireframe edges with depth shading
-    var projectedVerts = rawVerts.map(function (v) {
-      return xform(v[0], v[1], v[2], r * 0.88, cx, cy, fov);
-    });
-    for (var e = 0; e < edges.length; e++) {
-      var pA = projectedVerts[edges[e][0]];
-      var pB = projectedVerts[edges[e][1]];
-      var avgZ = (pA.z + pB.z) * 0.5;
-      var alpha = Math.max(0.06, Math.min(0.32, (avgZ + r) / (2 * r) * 0.34));
+    // Animated depth rows moving smoothly toward viewer
+    var rows = isMobile ? 9 : 13;
+    var flow = ((tick * 0.32 + scrollShift * 0.004) % 1);
+    for (var r = 0; r < rows; r++) {
+      var t = (r + flow) / rows;
+      var persp = Math.pow(t, 1.75);
+      var y = horizonY + persp * (bottomY - horizonY);
+      var halfSpan = persp * spreadBottom;
+      var alpha = Math.min(0.22, persp * 0.24);
       ctx.beginPath();
-      ctx.moveTo(pA.x, pA.y);
-      ctx.lineTo(pB.x, pB.y);
-      ctx.strokeStyle = "rgba(56, 189, 248, " + alpha.toFixed(2) + ")";
-      ctx.lineWidth = 1;
+      ctx.moveTo(vanishX - halfSpan + pointerOffset * 0.4 * persp, y);
+      ctx.lineTo(vanishX + halfSpan + pointerOffset * 0.4 * persp, y);
+      ctx.strokeStyle = "rgba(125, 211, 252, " + alpha.toFixed(3) + ")";
+      ctx.lineWidth = 0.8 + persp * 0.7;
       ctx.stroke();
     }
 
-    // Depth-sorted 3D nodes
-    var drawNodes = shellNodes.map(function (n) {
-      var p = xform(n.x, n.y, n.z, r * n.rScale, cx, cy, fov);
-      return { x: p.x, y: p.y, z: p.z };
-    }).sort(function (a, b) { return a.z - b.z; });
+    // Floating 3D telemetry pillars & nodes above the grid
+    for (var i = 0; i < nodes.length; i++) {
+      var nd = nodes[i];
+      var zDepth = ((nd.gz + tick * nd.speed * 0.25) % 1);
+      var scale = 0.28 + Math.pow(zDepth, 1.45) * 0.85;
+      var baseX = vanishX + nd.gx * w * 1.15 * scale + pointerOffset * 0.35 * scale;
+      var baseY = horizonY + Math.pow(zDepth, 1.75) * (bottomY - horizonY) * 0.88;
+      var floatY = Math.sin(tick * 1.6 + nd.phase) * 7 * scale;
+      var pillarTop = baseY - (nd.barH + Math.sin(tick * 2.1 + nd.phase) * 8) * scale + floatY;
+      var nAlpha = Math.max(0.08, Math.min(0.55, zDepth * 0.62));
 
-    for (var k = 0; k < drawNodes.length; k++) {
-      var dn = drawNodes[k];
-      var depthNorm = Math.max(0.15, Math.min(1, (dn.z + r * 1.4) / (2.8 * r)));
-      ctx.fillStyle = "rgba(125, 211, 252, " + (depthNorm * 0.55).toFixed(2) + ")";
+      // Vertical telemetry stem
+      var stemGrad = ctx.createLinearGradient(baseX, baseY, baseX, pillarTop);
+      stemGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      stemGrad.addColorStop(1, "rgba(125, 211, 252, " + nAlpha.toFixed(2) + ")");
+      ctx.strokeStyle = stemGrad;
+      ctx.lineWidth = Math.max(1, 2.2 * scale);
       ctx.beginPath();
-      ctx.arc(dn.x, dn.y, 1.2 + depthNorm * 1.4, 0, Math.PI * 2);
+      ctx.moveTo(baseX, baseY);
+      ctx.lineTo(baseX, pillarTop);
+      ctx.stroke();
+
+      // Telemetry node head
+      ctx.fillStyle = "rgba(186, 230, 253, " + Math.min(0.75, nAlpha + 0.15).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(baseX, pillarTop, Math.max(1.5, 2.8 * scale), 0, Math.PI * 2);
       ctx.fill();
     }
 
-    rotY += 0.004;
-    rotY += (targetRotY - rotY) * 0.03;
-    rotX += (targetRotX - rotX) * 0.04;
-    requestAnimationFrame(render);
+    requestAnimationFrame(frame);
   }
-  render();
+  frame();
 })();
 </script>
 </body>
 </html>
+
 
 
 
