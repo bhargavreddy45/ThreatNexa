@@ -1,4 +1,4 @@
-﻿window.__tnOldCanvasDisabled = true;
+window.__tnOldCanvasDisabled = true;
 // 1. Dark & White Theme Switcher
 const htmlRoot = document.documentElement;
 const themeToggle = document.getElementById("themeToggle");
@@ -245,10 +245,11 @@ if (sendScopeBtn && userMessage) {
   });
 }
 
-// 8. Working Consultation Form Submission (Web3Forms API)
+// 8. Working Consultation Form Submission (Web3Forms API + ThreatNexa Admin Sync)
 const meetingForm = document.getElementById("meetingForm");
 const formMsg = document.getElementById("formMsg");
 const submitBtn = document.getElementById("submitBtn");
+const THREATNEXA_LEADS_URL = "https://script.google.com/macros/s/AKfycbw8qFjJ6vh-9L0QHikKehNQQLGDCasVJjrOqsHXn0HAbOU08Ry4_W6LE5KMi8DMkBvW/exec";
 
 if (meetingForm && formMsg) {
   meetingForm.addEventListener("submit", async (e) => {
@@ -256,6 +257,11 @@ if (meetingForm && formMsg) {
     const name = document.getElementById("userName").value.trim();
     const org = document.getElementById("companyName").value.trim();
     const email = document.getElementById("userEmail").value.trim();
+    const messageEl = document.getElementById("userMessage");
+    const message = messageEl ? messageEl.value.trim() : "";
+    const selectedServices = Array.from(
+      document.querySelectorAll("#serviceOptions input[type='checkbox']:checked")
+    ).map((cb) => cb.value);
 
     if (submitBtn) {
       submitBtn.disabled = true;
@@ -264,11 +270,51 @@ if (meetingForm && formMsg) {
 
     try {
       const formData = new FormData(meetingForm);
+      const extraFields = {};
+      for (const [key, value] of formData.entries()) {
+        if (key === "access_key" || key === "botcheck") continue;
+        if (extraFields[key]) {
+          extraFields[key] = Array.isArray(extraFields[key])
+            ? [...extraFields[key], value]
+            : [extraFields[key], value];
+        } else {
+          extraFields[key] = value;
+        }
+      }
+
+      const requestParts = [];
+      if (selectedServices.length > 0) requestParts.push(`Services: ${selectedServices.join(", ")}`);
+      if (message) requestParts.push(`Message: ${message}`);
+      if (name) requestParts.push(`Name: ${name}`);
+
+      const leadPayload = {
+        ...extraFields,
+        name,
+        org: org || name || "Website Inquiry",
+        contact: email,
+        email,
+        services: selectedServices.join(", "),
+        message,
+        request: requestParts.length ? requestParts.join(" | ") : "General Security Consultation",
+        submittedAt: new Date().toISOString(),
+        source: "threatnexa.in"
+      };
+
+      // Send all details to ThreatNexa Admin (Google Apps Script)
+      const syncPromise = fetch(THREATNEXA_LEADS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(leadPayload)
+      }).catch(() => {});
+
+      // Keep Web3Forms email notification working too
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         body: formData
       });
       const data = await res.json();
+      await syncPromise;
 
       if (data.success) {
         formMsg.style.color = "#4ade80";
@@ -277,11 +323,11 @@ if (meetingForm && formMsg) {
         refreshSelectedServices();
       } else {
         formMsg.style.color = "#f87171";
-        formMsg.textContent = "Something went wrong sending your request. Please email contact@threatnexa.com directly.";
+        formMsg.textContent = "Something went wrong sending your request. Please email contact@threatnexa.in directly.";
       }
     } catch (err) {
       formMsg.style.color = "#f87171";
-      formMsg.textContent = "Network error. Please check your connection or email contact@threatnexa.com.";
+      formMsg.textContent = "Network error. Please check your connection or email contact@threatnexa.in.";
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
